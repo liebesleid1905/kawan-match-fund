@@ -1,0 +1,174 @@
+{
+const $ = id => document.getElementById(id), K = Kawan, R = K.R;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rm = v => "RM" + (Math.round(v * 100) / 100).toLocaleString("en-MY", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+
+/* Made-up animals. Each goal is worked out by the wait model when the page loads. */
+const P = (id, name, line, art, bg, f, given, matched, fresh) => ({ id, name, line, art, bg, f: { gender: 1, size: 2, fur: 1, vaccinated: 1, dewormed: 1, sterilized: 1, health: 1, quantity: 1, fee: 0, photos: 3, video: 0, desc_len: 260, breed_group: 0, cat: 0, ...f }, given, matched, fresh });
+const SEED = [
+  P("oyen", "Oyen", "Found under a pasar malam stall in Klang. Loud, orange and sure of himself.", { cat: 1, c: "#ee9438", dark: "#c06a1c", mark: "stripes" }, "#bfe3e0", { cat: 1, age: 26, breed_group: 1, photos: 2, sterilized: 2, desc_len: 90 }, 45, 45),
+  P("bruno", "Bruno", "Eight years old and still brings you his bowl. Lost his home when his owner moved.", { c: "#8a5a3c", dark: "#5f3a25", c2: "#e9d3bd", ear: "flop", mark: "brows" }, "#ffd9a0", { age: 96, size: 3, photos: 1, vaccinated: 1, sterilized: 2, desc_len: 70 }, 60, 60),
+  P("tompok", "Tompok", "White with one dark patch. Hides for a day, then sleeps on your feet.", { cat: 1, c: "#f6f1ea", dark: "#4a4350", mark: "patch", eye: "#c98a1b" }, "#f6b7c1", { cat: 1, gender: 2, age: 11, breed_group: 1, vaccinated: 2, desc_len: 180 }, 20, 20),
+  P("kaya", "Kaya", "Golden, shy and very food-driven. Learns a new trick for half a biscuit.", { c: "#e3b061", dark: "#b98235", ear: "up", c2: "#fff4df" }, "#c9d8f5", { gender: 2, age: 18, vaccinated: 2, sterilized: 2, photos: 4 }, 85, 50),
+  P("arang", "Arang", "Black dogs wait. This one waits by the gate, in case it is you.", { c: "#4c4652", dark: "#2f2a35", c2: "#b98d62", ear: "up", mark: "brows" }, "#ffe08a", { age: 40, size: 3, photos: 2, sterilized: 2, desc_len: 120 }, 10, 10),
+  P("misai", "Misai", "Wears a tuxedo to breakfast. Good with other cats, rude to brooms.", { cat: 1, c: "#f7f4f0", dark: "#38323f", mark: "cap", eye: "#5b8f3a" }, "#d9c6f0", { cat: 1, age: 7, breed_group: 1, sterilized: 2, photos: 5, desc_len: 400 }, 35, 35),
+  P("biskut", "Biskut", "Three months old, all ears. Needs his first vaccines before he can travel.", { c: "#d99a5b", dark: "#a96b32", c2: "#fff1dd", ear: "flop" }, "#bfe3e0", { age: 3, vaccinated: 2, dewormed: 2, sterilized: 2, photos: 4 }, 30, 30, true),
+  P("kelabu", "Kelabu", "Grey, quiet and seven. Would like a windowsill and no surprises.", { cat: 1, c: "#8f95a3", dark: "#666c7b", mark: "stripes", c2: "#e8eaf0", eye: "#d0a227" }, "#ffd9a0", { cat: 1, gender: 2, age: 84, breed_group: 1, photos: 1, sterilized: 1, desc_len: 60 }, 5, 5)
+];
+const KEY = "kawan-demo-1", fresh = () => ({ sponsor: "Klinik Haiwan Seri Murni", total: 2000, left: 1340, payer: 0, dev: {}, pets: SEED.map(p => ({ ...p })) });
+let S = fresh(), filter = "all", photo = null;
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.pets) && s.pets.length) S = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const goalOf = p => K.careGoal(p.f, p.costs);
+const room = p => Math.max(0, goalOf(p).total - p.given - p.matched);
+const pic = p => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : animalSvg(p.art, `Drawing of ${esc(p.name)}`);
+
+/* Give */
+function wall() {
+  const xs = [0, 1, 2, 3, 5, 7, 4, 6], w = 1240;
+  $("wall").innerHTML = `<svg viewBox="0 0 ${w} 192">${xs.map((k, i) => `<g transform="translate(${14 + i * 152} ${i % 2 ? 14 : 30}) scale(${i % 3 ? .82 : .9})">${animalArt(SEED[k].art)}</g>`).join("")}<rect y="158" width="${w}" height="38" fill="light-dark(#e98a1f,#5b3a4a)"/><path d="M0 158h${w}" stroke="light-dark(#fff3d1,#8d6a5a)" stroke-width="5"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 62} 178h62M${i * 62 + (i % 2 ? 0 : 31)} 162v16M${i * 62 + 31 - (i % 2 ? 0 : 31)} 178v18" stroke="light-dark(#c96f10,#442a38)" stroke-width="2.5"/>`).join("")}</svg>`;
+}
+function drawGive() {
+  $("pool").innerHTML = `<b>${rm(S.left)}</b> left to match, from ${esc(S.sponsor)}<div class="bar"><i style="width:${100 * S.left / S.total}%"></i></div>You have ${rm(Math.max(0, K.RULES.payerMonthly - S.payer))} of matching left this month.`;
+  const list = S.pets.filter(p => filter === "all" || (filter === "cat") === !!+p.f.cat).map(p => ({ p, d: goalOf(p).days, r: room(p) })).sort((a, b) => (b.r > 0) - (a.r > 0) || b.d - a.d);
+  $("cards").innerHTML = list.map(({ p, r }) => { const g = goalOf(p).total; return `<article class="card"><div class="pic" style="background:${p.bg}">${pic(p)}</div><h3>${esc(p.name)}</h3><p>${esc(p.line)}</p><div class="bar" title="${rm(p.given)} given, ${rm(p.matched)} matched"><i style="width:${100 * p.given / g}%"></i><i class="m" style="width:${100 * p.matched / g}%"></i></div><small>${r > 0 ? `${rm(p.given)} given + ${rm(p.matched)} matched of ${rm(g)}` : `Fully funded at ${rm(g)}`}</small><button class="go" data-give="${esc(p.id)}" ${r > 0 ? "" : "disabled"}>${r > 0 ? "Give to " + esc(p.name) : "Goal reached"}</button></article>`; }).join("") || "<p>No animals here yet.</p>";
+}
+let cur = null, amount = 10, pay = "qr";
+const quote = () => K.matchFor({ gift: Math.min(amount, room(cur)), pool: S.left, payerMatched: S.payer, petRoom: Math.max(0, room(cur) - amount), deviceCount: S.dev[cur.id] || 0, newOwner: !!cur.fresh, linked: !!cur.mine, petMatched: cur.matched });
+function drawGift() {
+  const r = room(cur), ok = Number.isFinite(amount) && amount >= 1 && amount <= r, q = ok ? quote() : { match: 0, why: "" }, fee = ok ? K.FEES[pay].fee(amount) : 0, g = goalOf(cur);
+  $("g-sum").innerHTML = ok ? `<span class="big">${rm(amount + q.match)}</span> for ${esc(cur.name)}: ${rm(amount)} from you${q.match ? ` and ${rm(q.match)} from the pool` : ""}.${q.why ? `<br><small>${esc(q.why)}</small>` : ""}<br><small>About ${Math.max(1, Math.round((amount + q.match - fee) / Math.max(.5, g.perDay * cur.f.quantity)))} days of care. Payment fee ${rm(fee)} (${pct(fee / amount)} of your gift).${pay === "fpx" && amount < 100 ? " DuitNow QR costs less at this size." : ""}</small>` : `<span class="err">Enter an amount from RM1 to ${rm(r)}.</span>`;
+  $("g-pay").disabled = !ok; $("giftForm").querySelectorAll("[data-a]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.a === amount)); $("giftForm").querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === pay));
+}
+function openGift(id) {
+  cur = S.pets.find(p => p.id === id); if (!cur) return; const r = room(cur); amount = Math.min(10, r);
+  $("giftForm").innerHTML = `<h2 id="g-title">Give to ${esc(cur.name)}</h2><div class="row">${[5, 10, 25, 50].filter(a => a <= r).map(a => `<button type="button" data-a="${a}">RM${a}</button>`).join("")}</div><label>Another amount, RM<input id="g-amt" type="number" min="1" step="1" inputmode="decimal" value="${amount}"></label><div style="height:12px"></div><span class="lbl">Pay with</span><div class="row">${Object.entries(K.FEES).map(([k, f]) => `<button type="button" data-p="${k}">${f.name}</button>`).join("")}</div><p id="g-sum" aria-live="polite"></p><div class="row"><button type="button" class="go" id="g-pay">Pay (simulated)</button><button type="button" id="g-close">Cancel</button></div>`;
+  drawGift(); if (!$("gift").open) $("gift").showModal();
+}
+$("giftForm").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.a) { amount = +b.dataset.a; $("g-amt").value = amount; drawGift(); }
+  else if (b.dataset.p) { pay = b.dataset.p; drawGift(); }
+  else if (b.id === "g-close") $("gift").close();
+  else if (b.id === "g-pay") {
+    const q = quote(), fee = K.FEES[pay].fee(amount);
+    cur.given += amount; cur.matched += q.match; S.left -= q.match; S.payer += q.match; if (q.match) S.dev[cur.id] = (S.dev[cur.id] || 0) + 1; save(); drawGive();
+    $("giftForm").innerHTML = `<h2 id="g-title">Thank you from ${esc(cur.name)}</h2><dl><dt>Your gift</dt><dd>${rm(amount)}</dd><dt>Payment fee</dt><dd>−${rm(fee)}</dd><dt>Match reserved</dt><dd>${rm(q.match)}</dd><dt class="t">For ${esc(cur.name)}'s care</dt><dd class="t">${rm(amount - fee + q.match)}</dd></dl><p>The match is paid to a vet or feed supplier against an invoice, never in cash. This was a simulated payment.</p><button type="button" class="go" id="g-close">Done</button>`;
+  }
+});
+$("giftForm").addEventListener("input", e => { if (e.target.id === "g-amt") { amount = Math.round(parseFloat(e.target.value) * 100) / 100; drawGift(); } });
+$("giftForm").addEventListener("submit", e => { e.preventDefault(); const b = $("g-pay"); if (b && !b.disabled) b.click(); });
+$("cards").addEventListener("click", e => { const b = e.target.closest("[data-give]"); if (b) openGift(b.dataset.give); });
+document.querySelector(".filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawGive(); });
+$("reset").addEventListener("click", () => { S = fresh(); save(); drawGive(); drawSponsor(); });
+
+/* Campaign */
+const num = (id, lo, hi, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+function readPet() {
+  return { f: { cat: +$("f-cat").value, age: num("f-age", 0, 240, 0), gender: +$("f-gender").value, size: +$("f-size").value, fur: +$("f-fur").value, vaccinated: +$("f-vaccinated").value, dewormed: +$("f-dewormed").value, sterilized: +$("f-sterilized").value, health: +$("f-health").value, quantity: Math.round(num("f-quantity", 1, 20, 1)), fee: num("f-fee", 0, 1000, 0), photos: Math.round(num("f-photos", 0, 30, 0)), video: +$("f-video").checked, desc_len: $("f-story").value.length, breed_group: +$("f-breed_group").value }, costs: { perDay: num("f-perday", 0, 200, 0), vaccine: num("f-vaccine", 0, 2000, 0), neuter: num("f-neuter", 0, 3000, 0) } };
+}
+const typicalS = [.973, .767, .497, .280];   // observed shares still waiting in the 14,993 listings
+function curve(s, name) {
+  const W = 420, H = 200, x = d => 44 + d / 100 * (W - 120), y = p => 12 + (1 - p) * (H - 42), pts = v => [[0, 1], [0, v[0]], [7, v[1]], [30, v[2]], [90, v[3]], [100, v[3]]].map(([d, p]) => `${x(d)},${y(p)}`).join(" ");
+  const e = s[3], t = typicalS[3], gap = Math.abs(y(e) - y(t)) < 16 ? (e > t ? -9 : 9) : 0;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chance ${esc(name)} is still waiting: ${pct(s[2])} after 30 days, ${pct(s[3])} after 90 days">${[0, .5, 1].map(p => `<path d="M44 ${y(p)}H${x(100)}" stroke="var(--line)"/><text x="38" y="${y(p) + 4}" text-anchor="end">${p * 100}%</text>`).join("")}${[0, 30, 60, 90].map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="middle">${d ? "day " + d : "listed"}</text>`).join("")}<polyline points="${pts(typicalS)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${pts(s)}" fill="none" stroke="var(--plum)" stroke-width="3" stroke-linejoin="round"/><text x="${x(100) + 6}" y="${y(e) + 4 + gap}" style="fill:var(--ink);font-weight:700">${esc(name.slice(0, 9))}</text><text x="${x(100) + 6}" y="${y(t) + 4 - gap}">average</text></svg>`;
+}
+function drawPet() {
+  const { f, costs } = readPet(), s = K.survival(K.petVector(f)), g = K.careGoal(f, costs), name = $("f-name").value.trim() || "This animal";
+  const tries = [["five or more photos", f.photos < 5 && { photos: 5 }], ["a story of about 400 characters", f.desc_len < 300 && { desc_len: 400 }], ["a video", !f.video && { video: 1 }], ["deworming done", f.dewormed !== 1 && { dewormed: 1 }]]
+    .filter(t => t[1]).map(([n, ch]) => [n, g.days - K.expectedDays(K.survival(K.petVector({ ...f, ...ch })))]).filter(t => t[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  $("petOut").innerHTML = `<h2>${esc(name)} may wait about ${Math.round(g.days)} days</h2><p>Counted over the first 100 days. The line shows the chance of still waiting.</p>${curve(s, name)}
+  <h3>Care goal: ${rm(g.total)}</h3><dl><dt>${Math.round(g.days)} days of care at ${rm(g.perDay)}${f.quantity > 1 ? " × " + f.quantity : ""}</dt><dd>${rm(g.food)}</dd>${g.vaccine ? `<dt>Vaccination</dt><dd>${rm(g.vaccine)}</dd>` : ""}${g.neuter ? `<dt>Neutering</dt><dd>${rm(g.neuter)}</dd>` : ""}</dl>
+  ${tries.length ? `<h3>What shorter waits had in common</h3><ul class="tips">${tries.map(t => `<li>${t[0]}: about ${Math.round(t[1])} ${Math.round(t[1]) === 1 ? "day" : "days"} less</li>`).join("")}</ul><p class="note" style="margin-top:0">A pattern in past listings, not a promise.</p>` : ""}
+  <button type="button" class="go" id="c-add">Publish to the demo</button> <button type="button" id="c-copy">Copy a share message</button><p id="c-done" role="status"></p>`;
+}
+const ART = { 0: { c: "#c98d55", dark: "#946033", c2: "#fbe9d2", ear: "flop" }, 1: { cat: 1, c: "#a7a0ac", dark: "#77707e", mark: "stripes", c2: "#f3eef5" } };
+$("petOut").addEventListener("click", async e => {
+  const name = $("f-name").value.trim() || "New friend", { f, costs } = readPet(), story = $("f-story").value.trim();
+  if (e.target.id === "c-add") {
+    const id = "u" + Date.now().toString(36); S.pets.push({ id, name, line: story.length > 110 ? story.slice(0, 107).replace(/\s\S*$/, "") + "…" : story || "Waiting for a home.", art: ART[f.cat], bg: "#c9d8f5", f, costs, given: 0, matched: 0, fresh: true, mine: true, photo }); photo = null; $("f-photo").value = ""; save(); drawGive(); drawSponsor();
+    $("c-done").innerHTML = `${esc(name)} is on the <a href="#give">Give page</a>. Other people's gifts are matched up to RM100 until your first invoice clears. Your own gifts to it are not matched.`;
+  }
+  if (e.target.id === "c-copy") {
+    const t = `${name} needs ${rm(K.careGoal(f, costs).total)} for care while waiting for a home. Every ringgit you give is matched 1:1 while the pool lasts.\n\n${name} perlukan ${rm(K.careGoal(f, costs).total)} untuk penjagaan sementara menunggu rumah baharu. Setiap ringgit anda digandakan selagi dana masih ada.`;
+    try { await navigator.clipboard.writeText(t); $("c-done").textContent = "Copied, in English and Malay."; } catch (x) { $("c-done").textContent = t; }
+  }
+});
+$("petForm").addEventListener("input", e => {
+  if (e.target.id === "f-cat") { const cat = +e.target.value; $("f-breed_group").value = cat ? 1 : 0; $("f-perday").value = cat ? K.COST.catDay : K.COST.dogDay; $("f-neuter").value = cat ? K.COST.neuterCat : K.COST.neuterDog; }
+  if (e.target.id !== "f-photo") drawPet();
+});
+$("petForm").addEventListener("submit", e => e.preventDefault());
+$("f-photo").addEventListener("change", e => {
+  const file = e.target.files[0]; photo = null; if (!file) return; const im = new Image();
+  im.onload = () => { const c = document.createElement("canvas"), k = Math.min(1, 600 / Math.max(im.width, im.height)); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); photo = c.toDataURL("image/jpeg", .8); URL.revokeObjectURL(im.src); $("f-photos").value = Math.max(1, +$("f-photos").value || 0); drawPet(); };
+  im.onerror = () => { e.target.value = ""; $("c-done").innerHTML = '<span class="err">That file could not be read as an image.</span>'; };
+  im.src = URL.createObjectURL(file);
+});
+
+/* Sponsor */
+let ratio = 1;
+function drawSponsor() {
+  const pool = +$("s-pool").value, pp = R.per_pool[ratio + ":1"], arm = R.arms[ratio]; $("s-out").textContent = rm(pool);
+  $("s-verdict").innerHTML = `<div class="figs"><div><b class="big">${rm(Math.round(pool * pp.public_gifts_matched))}</b><span>in public gifts your pool can match at ${ratio}:1</span></div><div><b class="big">${pct(arm.response, 1)}</b><span>of past donors gave when offered ${ratio}:1 (${pct(R.arms[0].response, 1)} with no match)</span></div></div><p>${ratio === 1 ? "We suggest 1:1. In a trial with 50,083 donors, bigger matches did not bring clearly more gifts." : `${ratio}:1 uses up the pool ${ratio === 2 ? "twice" : "three times"} as fast. In a trial with 50,083 donors it did not bring clearly more gifts than 1:1.`}</p><p class="note" style="margin-top:0">Of the public gifts at 1:1, we estimate the match itself causes about ${rm(Math.round(pool * R.per_pool["1:1"].caused_by_match))}. The range runs from none to ${rm(Math.round(pool * R.per_pool["1:1"].hi))}.</p>`;
+  let left = pool; const rows = S.pets.map(p => ({ p, g: goalOf(p), r: room(p) })).filter(o => o.r > 0).sort((a, b) => b.g.days - a.g.days).map(o => { const share = ratio / (ratio + 1), m = Math.min(left, o.r * share); left -= m; return { ...o, m }; });
+  const days = rows.reduce((a, o) => a + (o.m + o.m / ratio) / Math.max(.5, o.g.perDay * o.p.f.quantity), 0);
+  $("spOut").innerHTML = `<h2>Where the pool would go</h2><p>Longest expected wait first, and never past an animal's care goal.</p><table><thead><tr><th>Animal</th><th class="n">Expected wait</th><th class="n">From your pool</th></tr></thead><tbody>${rows.map(o => `<tr><td>${esc(o.p.name)}</td><td class="n">${Math.round(o.g.days)} days</td><td class="n">${rm(Math.round(o.m))}</td></tr>`).join("")}</tbody></table><p style="margin-top:14px">${rows.length ? `With matching public gifts, that covers about ${Math.round(days).toLocaleString("en-MY")} animal-days of care.` : "Every animal here is funded."}${left >= 1 ? ` ${rm(Math.round(left))} stays in the pool for the next animals.` : ""}</p>`;
+}
+$("s-pool").addEventListener("input", drawSponsor);
+$("s-ratio").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ratio = +b.dataset.r; $("s-ratio").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSponsor(); });
+$("spForm").addEventListener("submit", e => { e.preventDefault(); const n = $("s-name").value.trim() || "A friend", v = +$("s-pool").value; S.sponsor = n; S.total = S.left + v; S.left += v; save(); drawGive(); $("s-done").innerHTML = `Added. ${rm(S.left)} is now ready to match on the <a href="#give">Give page</a>, at 1:1.`; });
+
+/* Donors */
+const SAMPLE = `Name,Months since last gift,Number of gifts,Years giving,Largest gift (RM)
+Aisyah,1,24,3,30
+Wei Ling,14,2,2,100
+Kumar,3,9,4,50
+Farid,26,1,2,20
+Mei Yee,0,41,6,25
+Daniel,7,5,5,200
+Siti,11,3,3,50
+Jason,38,1,3,50
+Priya,2,3,1,150
+Hafiz,19,6,7,35
+Chong,5,12,8,60
+Nurul,30,2,4,25
+Ravi,9,1,1,10
+Lina,4,1,1,30
+Azman,22,1,2,50`;
+let ranked = [];
+function drawDonors() {
+  const { rows, errors } = K.parseDonors($("d-csv").value), sc = K.donorScores(rows); $("d-err").innerHTML = errors.slice(0, 5).map(x => `<p class="err">${esc(x)}</p>`).join("") + (errors.length > 5 ? `<p class="err">And ${errors.length - 5} more rows.</p>` : "");
+  ranked = rows.map((r, i) => ({ ...r, s: sc[i] })).sort((a, b) => b.s - a.s); const n = Math.max(1, Math.round(ranked.length * .2)), top = ranked[0]?.s || 1;
+  $("dnOut").innerHTML = ranked.length ? `<h2>Start with ${n === 1 ? "this person" : `these ${n} people`}</h2><p>In the trial, the top fifth of the list held ${pct(R.donor["Boosted model (used)"].gifts_in_top20)} of everyone who gave.</p>${ranked.slice(0, 60).map((r, i) => `<div class="hb"><span>${esc(r.name)}${i < n ? ' <span class="tag">first</span>' : ""}</span><div><i class="${i < n ? "on" : ""}" style="width:${100 * r.s / top}%"></i></div><b>${i + 1}</b></div>`).join("")}${ranked.length > 60 ? `<p>Showing 60 of ${ranked.length}. The copied list has everyone.</p>` : ""}<button type="button" id="d-copy">Copy the ranked list</button> <span id="d-done" role="status"></span><p class="note">Bars compare people within this list. They are not chances of giving, because the model learned from US donors.</p>` : "<h2>Your ranked list appears here</h2>";
+}
+$("d-csv").value = SAMPLE; let dnWait = 0; $("d-csv").addEventListener("input", () => { clearTimeout(dnWait); dnWait = setTimeout(drawDonors, 120); });   // a long paste can fire once per line
+$("d-file").addEventListener("change", async e => { const f = e.target.files[0]; if (f) { $("d-csv").value = await f.text(); drawDonors(); } });
+$("dnForm").addEventListener("submit", e => e.preventDefault());
+$("dnOut").addEventListener("click", async e => { if (e.target.id !== "d-copy") return; const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v, t = "Rank,Name\n" + ranked.map((r, i) => `${i + 1},${q(r.name)}`).join("\n"); try { await navigator.clipboard.writeText(t); $("d-done").textContent = "Copied."; } catch (x) { $("d-done").textContent = "Copying is blocked in this browser."; } });
+
+/* Proof */
+const bars = (rows, on, max, fmt = v => pct(v)) => rows.map(([n, v]) => `<div class="hb"><span>${n}</span><div><i class="${n === on ? "on" : ""}" style="width:${Math.max(0, 100 * v / max)}%"></i></div><b>${fmt(Math.max(0, v))}</b></div>`).join("");
+function drawProof() {
+  const a = R.allocation, d = R.donor, m = R.arms;
+  $("proof").innerHTML = `<div><h3>Money reaches animals that really wait</h3>${bars([["Random", a["Random animals"].waited_over_100d], ["Fewest photos", a["Fewest photos"].waited_over_100d], ["Oldest first", a["Oldest animals"].waited_over_100d], ["Logistic model", a["Logistic hazard"].waited_over_100d], ["Kawan", a["Boosted hazard (used)"].waited_over_100d]], "Kawan", .6)}<p>Share of funded animals that waited over 100 days, when the pool covers one in five. ${R.n_pets.toLocaleString("en")} past listings, with whole rescuers held out.</p></div>
+  <div><h3>A 1:1 match is enough</h3>${bars([["No match", m[0].response], ["1:1", m[1].response], ["2:1", m[2].response], ["3:1", m[3].response]], "1:1", .026, v => pct(v, 2))}<p>Share of donors who gave, in a randomised trial. Any match beat none (p = ${R.tests["Any match vs none, response"].p.toFixed(3)}). The gap between 3:1 and 1:1 could be chance (p = ${R.tests["3:1 vs 1:1, response"].p.toFixed(2)}).</p></div>
+  <div><h3>Ask a fifth, reach most givers</h3>${bars([["Random", .2], ["RFM score", d["Classic RFM score"].gifts_in_top20], ["Most recent", d["Most recent first"].gifts_in_top20], ["Logistic model", d["Logistic regression"].gifts_in_top20], ["Kawan", d["Boosted model (used)"].gifts_in_top20]], "Kawan", .65)}<p>Share of all gifts found in the top fifth of the list. ${R.n_donors.toLocaleString("en")} donors, five-fold cross-validation.</p></div>`;
+  const e = R.econ_per_1000, row = (n, k) => `<tr><td>${n}</td>${e[k].map(v => `<td class="n">${k === "gifts" ? Math.round(v) : k === "cost_share_pct" ? Math.round(v) + "%" : "RM" + Math.round(v)}</td>`).join("")}</tr>`;
+  $("econ").innerHTML = `<thead><tr><th>Per 1,000 monthly users</th><th class="n">Low</th><th class="n">Middle</th><th class="n">High</th></tr></thead><tbody>${row("Gifts made", "gifts")}${row("Public gifts", "public")}${row("Sponsor match", "sponsor_match")}${row("Payment fees", "fees")}${row("Hosting and domain", "running_cost")}${row("Left for animals", "net")}</tbody>`;
+}
+function drawAttack() {
+  const fakes = +$("a-fakes").value, accounts = +$("a-acc").value, on = { payer: $("a-payer").checked, goal: $("a-goal").checked, link: $("a-link").checked, fresh: $("a-fresh").checked }; $("a-fo").textContent = fakes; $("a-ao").textContent = accounts;
+  const o = { fake: 0, real: 0, left: 0 }; for (let i = 1; i <= 20; i++) { const r = K.attack({ fakes, accounts, on, seed: i * 7919 }); for (const k in o) o[k] += r[k] / 20; }
+  $("atOut").innerHTML = `<b class="big">${pct(o.fake)}</b><p>of a RM5,000 pool gets reserved for fake animals.</p>${bars([["Fake animals", o.fake], ["Real animals", o.real], ["Unused", o.left]], "Fake animals", 1)}<p>Reserved is not paid. A match is released only to a vet or supplier with an invoice. Without one, it goes back to the pool.</p>`;
+}
+$("atForm").addEventListener("input", drawAttack); $("atForm").addEventListener("submit", e => e.preventDefault());
+$("selftest").addEventListener("click", () => { const t = performance.now(), p = K.parity(); $("st-out").textContent = p.bad.length ? `${p.bad.length} of ${p.total} cases differ.` : `All ${p.total} cases match the notebook, in ${Math.max(1, Math.round(performance.now() - t))} ms.`; });
+
+/* Views */
+const VIEWS = ["give", "campaign", "sponsor", "donors", "proof"];
+function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "give"; if (v === "sponsor") drawSponsor(); VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); const c = document.querySelector("nav a[aria-current]"), n = c.parentNode; n.scrollLeft = c.offsetLeft - n.offsetLeft - 16; scrollTo(0, 0); }
+addEventListener("hashchange", route);
+wall(); drawGive(); drawPet(); drawSponsor(); drawDonors(); drawProof(); drawAttack(); route();
+}

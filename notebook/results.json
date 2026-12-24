@@ -1,0 +1,361 @@
+{
+ "n_pets": 14993,
+ "n_rescuers": 5595,
+ "n_donors": 50083,
+ "survival": {
+  "Average curve": {
+   "auc_30d": 0.5,
+   "auc_100d": 0.5,
+   "mean_brier": 0.1645
+  },
+  "Logistic hazard": {
+   "auc_30d": 0.645,
+   "auc_100d": 0.6839,
+   "mean_brier": 0.1546
+  },
+  "Boosted hazard (used)": {
+   "auc_30d": 0.6887,
+   "auc_100d": 0.7424,
+   "mean_brier": 0.1469
+  },
+  "Rule: older first": {
+   "auc_30d": 0.606,
+   "auc_100d": 0.6431,
+   "mean_brier": null
+  },
+  "Rule: fewer photos first": {
+   "auc_30d": 0.5206,
+   "auc_100d": 0.58,
+   "mean_brier": null
+  }
+ },
+ "auc100_ci": [
+  0.729,
+  0.756
+ ],
+ "auc100_gain_vs_logit_ci": [
+  0.049,
+  0.07
+ ],
+ "short_form_cost_auc100": 0.0112,
+ "calibration_max_gap_100d": 0.025,
+ "importance": {
+  "fur": 0.055,
+  "cat": 0.06,
+  "quantity": 0.062,
+  "breed_group": 0.088,
+  "sterilized": 0.091,
+  "desc_len": 0.108,
+  "photos": 0.139,
+  "age": 0.254
+ },
+ "allocation": {
+  "Random animals": {
+   "waited_over_30d": 0.4973,
+   "waited_over_100d": 0.2799,
+   "mean_days": 47.0841
+  },
+  "Fewest photos": {
+   "waited_over_30d": 0.5407,
+   "waited_over_100d": 0.3562,
+   "mean_days": 52.0756
+  },
+  "Oldest animals": {
+   "waited_over_30d": 0.6004,
+   "waited_over_100d": 0.4013,
+   "mean_days": 56.6823
+  },
+  "Logistic hazard": {
+   "waited_over_30d": 0.6915,
+   "waited_over_100d": 0.4963,
+   "mean_days": 65.2987
+  },
+  "Boosted hazard (used)": {
+   "waited_over_30d": 0.7422,
+   "waited_over_100d": 0.5487,
+   "mean_days": 69.9043
+  },
+  "Perfect foresight": {
+   "waited_over_30d": 1.0,
+   "waited_over_100d": 1.0,
+   "mean_days": 100.0
+  }
+ },
+ "alloc_gain_vs_oldest_ci": [
+  [
+   0.1185,
+   0.1214,
+   11.1174
+  ],
+  [
+   0.1658,
+   0.1744,
+   15.3774
+  ]
+ ],
+ "errors": {
+  "Dogs": {
+   "n": 8132.0,
+   "auc_100d": 0.746,
+   "predicted": 0.296,
+   "observed": 0.297
+  },
+  "Cats": {
+   "n": 6861.0,
+   "auc_100d": 0.735,
+   "predicted": 0.257,
+   "observed": 0.26
+  },
+  "Under 4 months": {
+   "n": 7952.0,
+   "auc_100d": 0.702,
+   "predicted": 0.188,
+   "observed": 0.185
+  },
+  "4\u201312 months": {
+   "n": 4259.0,
+   "auc_100d": 0.678,
+   "predicted": 0.373,
+   "observed": 0.381
+  },
+  "Over 1 year": {
+   "n": 2782.0,
+   "auc_100d": 0.724,
+   "predicted": 0.391,
+   "observed": 0.398
+  },
+  "Litters / groups": {
+   "n": 3428.0,
+   "auc_100d": 0.719,
+   "predicted": 0.312,
+   "observed": 0.326
+  },
+  "No photo": {
+   "n": 341.0,
+   "auc_100d": 0.638,
+   "predicted": 0.589,
+   "observed": 0.625
+  },
+  "Health issue noted": {
+   "n": 515.0,
+   "auc_100d": 0.733,
+   "predicted": 0.338,
+   "observed": 0.359
+  }
+ },
+ "funded_but_adopted_in_7d": 0.099,
+ "arms": {
+  "0": {
+   "letters": 16687,
+   "response": 0.01786,
+   "usd_per_letter": 0.81327
+  },
+  "1": {
+   "letters": 11133,
+   "response": 0.02075,
+   "usd_per_letter": 0.93667
+  },
+  "2": {
+   "letters": 11134,
+   "response": 0.02263,
+   "usd_per_letter": 1.02614
+  },
+  "3": {
+   "letters": 11129,
+   "response": 0.02273,
+   "usd_per_letter": 0.93779
+  }
+ },
+ "tests": {
+  "Any match vs none, response": {
+   "diff": 0.00418,
+   "lo": 0.00163,
+   "hi": 0.00673,
+   "p": 0.00133
+  },
+  "Any match vs none, $ per letter": {
+   "diff": 0.15361,
+   "lo": -0.00334,
+   "hi": 0.31055,
+   "p": 0.05508
+  },
+  "3:1 vs 1:1, response": {
+   "diff": 0.00198,
+   "lo": -0.00185,
+   "hi": 0.00582,
+   "p": 0.3101
+  },
+  "3:1 vs 1:1, $ per letter": {
+   "diff": 0.00112,
+   "lo": -0.22893,
+   "hi": 0.23117,
+   "p": 0.9924
+  },
+  "2:1 vs 1:1, response": {
+   "diff": 0.00188,
+   "lo": -0.00194,
+   "hi": 0.00571,
+   "p": 0.33452
+  }
+ },
+ "lift_response": 0.234,
+ "lift_revenue": 0.189,
+ "per_pool": {
+  "1:1": {
+   "public_gifts_matched": 1.0,
+   "caused_by_match": 0.132,
+   "lo": -0.122,
+   "hi": 0.315
+  },
+  "2:1": {
+   "public_gifts_matched": 0.5,
+   "caused_by_match": 0.104,
+   "lo": 0.007,
+   "hi": 0.183
+  },
+  "3:1": {
+   "public_gifts_matched": 0.333,
+   "caused_by_match": 0.044,
+   "lo": -0.026,
+   "hi": 0.101
+  }
+ },
+ "uplift_top_minus_bottom": {
+  "diff": 0.00086,
+  "ci": [
+   -0.00429,
+   0.00593
+  ]
+ },
+ "gift_exceeds_hpa": 0.123,
+ "donor": {
+  "Random order": {
+   "auc": 0.5,
+   "gifts_in_top20": 0.2,
+   "money_in_top20": 0.2
+  },
+  "Most recent first": {
+   "auc": 0.6731,
+   "gifts_in_top20": 0.4139,
+   "money_in_top20": 0.3549
+  },
+  "Classic RFM score": {
+   "auc": 0.657,
+   "gifts_in_top20": 0.3694,
+   "money_in_top20": 0.4748
+  },
+  "Logistic regression": {
+   "auc": 0.7014,
+   "gifts_in_top20": 0.4749,
+   "money_in_top20": 0.4006
+  },
+  "Boosted model (used)": {
+   "auc": 0.7687,
+   "gifts_in_top20": 0.6015,
+   "money_in_top20": 0.6343
+  }
+ },
+ "donor_top20_ci": [
+  0.577,
+  0.628
+ ],
+ "donor_gain_vs_rfm_ci": [
+  0.202,
+  0.263
+ ],
+ "gains_curve": [
+  0.0,
+  0.27,
+  0.423,
+  0.525,
+  0.602,
+  0.668,
+  0.702,
+  0.739,
+  0.772,
+  0.811,
+  0.836,
+  0.861,
+  0.882,
+  0.905,
+  0.918,
+  0.932,
+  0.943,
+  0.955,
+  0.976,
+  0.988,
+  1.0
+ ],
+ "donor_shift": {
+  "auc_unseen_states": 0.769,
+  "auc_lapsed_only": 0.724,
+  "top20_lapsed_only": 0.53,
+  "rfm_lapsed_auc": 0.634
+ },
+ "abuse": {
+  "No rules": {
+   "reserved_by_fakes": 0.656,
+   "reserved_for_real_animals": 0.344,
+   "unused": 0.0
+  },
+  "+ payer cap": {
+   "reserved_by_fakes": 0.575,
+   "reserved_for_real_animals": 0.425,
+   "unused": 0.0
+  },
+  "+ care-goal cap": {
+   "reserved_by_fakes": 0.492,
+   "reserved_for_real_animals": 0.508,
+   "unused": 0.0
+  },
+  "+ owner link, device hold": {
+   "reserved_by_fakes": 0.469,
+   "reserved_for_real_animals": 0.531,
+   "unused": 0.0
+  },
+  "+ new-rescuer limit": {
+   "reserved_by_fakes": 0.2,
+   "reserved_for_real_animals": 0.8,
+   "unused": 0.0
+  }
+ },
+ "econ_per_1000": {
+  "gifts": [
+   4.1,
+   7.2,
+   12.1
+  ],
+  "public": [
+   103.9,
+   215.4,
+   424.0
+  ],
+  "fees": [
+   2.5,
+   4.8,
+   8.4
+  ],
+  "sponsor_match": [
+   76.9,
+   163.2,
+   329.6
+  ],
+  "net": [
+   167.4,
+   362.6,
+   733.3
+  ],
+  "running_cost": [
+   6.1,
+   10.9,
+   18.7
+  ],
+  "cost_share_pct": [
+   1.2,
+   2.9,
+   7.0
+  ]
+ },
+ "fee_on_rm5_fpx": 0.25,
+ "runtime_s": 19
+}
