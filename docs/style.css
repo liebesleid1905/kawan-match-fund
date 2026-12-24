@@ -57,3 +57,5 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding
 pre{background:light-dark(#2b1a33,#150d1a);color:#ffe7a8;border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}
 #e-widget{margin-top:14px;max-width:400px}aside td input{margin:0}
 main a{color:var(--plum)}main a.x{color:inherit}
+#lang{margin-left:auto;background:none;color:inherit;border-color:currentColor;flex:none}
+@media(max-width:1180px){header nav{order:3;width:100%}}

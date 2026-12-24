@@ -4,7 +4,7 @@ Prototype for the Kaggle [PetFinder.my - AI Fur Good](https://www.kaggle.com/com
 
 | Folder | What is in it |
 |---|---|
-| `docs/` | The site: plain HTML, CSS and JavaScript, no build step. `widget.js` is the one-tag embed and `listing.html` shows it on a sample page. Open `docs/index.html` or serve it with GitHub Pages. |
+| `docs/` | The site: plain HTML, CSS and JavaScript, no build step. It runs in English and Malay: every sentence is in `i18n.js`, the button in the header switches, and `?lang=ms` opens it in Malay. The Malay wording still needs a native speaker's review. `widget.js` is the one-tag embed and `listing.html` shows it on a sample page. Open `docs/index.html` or serve it with GitHub Pages. |
 | `notebook/` | `kawan-match-fund.ipynb` (executed), its script source, `results.json` (every number quoted) and `kawan_models.json` |
 | `tests/` | Engine tests and browser tests |
 | `writeup/` | The Kaggle writeup and submission steps |
