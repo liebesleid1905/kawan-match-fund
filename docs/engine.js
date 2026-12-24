@@ -106,6 +106,35 @@
     });
     return { rows, errors };
   }
-  const api = { predict, petVector, survival, expectedDays, careGoal, COST, donorScores, matchFor, RULES, FEES, attack, parity, parseDonors, R: DATA.results, typical: M.typical };
+  /* A listing as a website holds it (words, not codes) becomes model input. Unknown values fall back to "not sure" or a typical listing. */
+  function fromListing(l) {
+    const w = v => String(v ?? "").trim().toLowerCase(), pick = (v, map, d) => map[w(v)] ?? d, num = (v, d) => { const n = parseFloat(v); return w(v) !== "" && Number.isFinite(n) ? n : d; };
+    const cat = w(l.type) === "cat" ? 1 : 0, yn = { yes: 1, no: 2, unsure: 3 };
+    return { cat, age: num(l.age, 12), gender: pick(l.sex, { male: 1, female: 2, mixed: 3 }, 1), size: pick(l.size, { small: 1, medium: 2, large: 3, "extra large": 4 }, 2), fur: pick(l.fur, { short: 1, medium: 2, long: 3 }, 1),
+      vaccinated: pick(l.vaccinated, yn, 3), dewormed: pick(l.dewormed, yn, 3), sterilized: pick(l.neutered, yn, 3), health: pick(l.health, { healthy: 1, minor: 2, serious: 3 }, 1),
+      quantity: num(l.quantity, 1), fee: num(l.fee, 0), photos: num(l.photos, 1), video: w(l.video) === "yes" ? 1 : 0, desc_len: num(l.story, 200), breed_group: pick(l.breed, { mixed: 0, domestic: 1, named: 2 }, cat ? 1 : 0) };
+  }
+
+  /* The match trial: same formulas as section 6 of the notebook. */
+  const cdf = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), d = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), q = d * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x > 0 ? 1 - q : q; };
+  const two = z => 2 * (1 - cdf(Math.abs(z)));
+  function visitorsNeeded(base, lift, k = 1) {
+    const p1 = base * (1 + lift), z = 1.959963985 + .841621234, n0 = z * z * (base * (1 - base) + p1 * (1 - p1) / k) / (p1 - base) ** 2;
+    return [Math.ceil(n0), Math.ceil(k * n0)];
+  }
+  function readTrial(n0, g0, n1, g1, k = 1) {
+    const p0 = g0 / n0, p1 = g1 / n1, se = Math.sqrt(p0 * (1 - p0) / n0 + p1 * (1 - p1) / n1), d = p1 - p0, e1 = (n0 + n1) * k / (1 + k), e0 = n0 + n1 - e1;
+    return { rate0: p0, rate1: p1, diff: d, lo: d - 1.96 * se, hi: d + 1.96 * se, p: se > 0 ? two(d / se) : 1, split_p: two(Math.sqrt((n0 - e0) ** 2 / e0 + (n1 - e1) ** 2 / e1)) };
+  }
+  /* What to tell a person. No verdict before the planned size, and none at all if the split is broken. */
+  function verdict(n0, g0, n1, g1, planned, k = 1) {
+    if (![n0, g0, n1, g1].every(v => Number.isInteger(v) && v >= 0) || !n0 || !n1 || g0 > n0 || g1 > n1) return { state: "invalid" };
+    const t = readTrial(n0, g0, n1, g1, k), seen = n0 + n1;
+    if (t.split_p < .001) return { state: "split", ...t };
+    if (seen < planned) return { state: "early", seen, planned, ...t };
+    return { state: t.p < .05 ? (t.diff > 0 ? "works" : "hurts") : "unclear", ...t };
+  }
+  function armOf(id) { let h = 2166136261; for (const c of id + "|match-trial-1") { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296 < .5 ? "match" : "plain"; }
+  const api = { predict, petVector, survival, expectedDays, careGoal, COST, donorScores, matchFor, RULES, FEES, attack, parity, parseDonors, fromListing, visitorsNeeded, readTrial, verdict, armOf, R: DATA.results, typical: M.typical };
   if (typeof module !== "undefined") module.exports = api; else root.Kawan = api;
 })(typeof window !== "undefined" ? window : globalThis);

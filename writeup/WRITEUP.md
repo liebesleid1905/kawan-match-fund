@@ -22,7 +22,7 @@ Kawan ("friend" in Malay) answers each one with a tested model or a real experim
 
 **Simulated in the demo:** payments, the sponsor, invoices, and all animals and rescuers. **Real:** the models, care goals, match rules and fee calculations, which run on whatever you type.
 
-PetFinder.my could run Kawan as a panel beside a listing. It is static files with no server, and the listing form already holds the fields the model needs.
+**For PetFinder.my, it is one script and one tag.** The embeddable widget adds matched giving to any listing, using facts the listing already holds. It sits apart from the host page's styles, sends no data anywhere, and is shown working on a sample listing page.
 
 ## Decision 1: which animals, and how much
 
@@ -90,7 +90,7 @@ My first three rules were not enough, and the test is what showed it. The last r
 
 ## Cost against funds raised
 
-Both models total under 200 KB of JSON and run on the visitor's device. **Inference costs nothing, and hosting is static.**
+Both models total under 200 KB and run on the visitor's device. **Inference costs nothing, and hosting is static.**
 
 | Per 1,000 monthly users | Low | Middle | High |
 |---|---|---|---|
@@ -106,7 +106,7 @@ A flat RM1.25 FPX fee eats 25% of an RM5 gift, so the checkout points small gift
 
 ## Limits, and what comes next
 
-- **The giving data is American, by post, from 2005.** The first job after launch is to rerun the experiment: show the match to a random half of PetFinder.my visitors and compare.
+- **The giving data is American, by post, from 2005.** So the widget carries its own trial: half of visitors see the match and half do not. If 0.7% give, finding a 25% rise takes about 80,000 visitors, and the site gives no verdict before then. In simulation that keeps false alarms at 5%; checking 20 times and stopping early gives 24%.
 - **The wait model does not see medical urgency.** It sets an order and a cap, and the rescuer decides. An animal's odds are never shown to donors.
 - **Listing tips are patterns, not promises.** Longer stories go with shorter waits, which does not prove they cause them.
 

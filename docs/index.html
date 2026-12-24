@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kawan match fund</title>
-<meta name="claude:search" content="A demo fundraising site for rescue cats and dogs, where a sponsor's pool matches each small gift. Visitors give to an animal, rescuers build a campaign with a predicted wait and care goal, sponsors plan a pool, and rescues rank their donor list. Yellow and plum pages with drawn animals. Also: matching gift tool, pet crowdfunding, donation matching.">
+<meta name="claude:search" content="A demo fundraising site for rescue cats and dogs, where a sponsor's pool matches each small gift. Visitors give to an animal, rescuers build a campaign with a predicted wait and care goal, sponsors plan a pool, and rescues rank their donor list. Adoption sites can copy an embeddable widget and plan an A/B test of the match. Yellow and plum pages with drawn animals. Also: matching gift tool, pet crowdfunding, donation matching.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <header>
   <a class="logo" href="#give"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C8 27 3 20 6 12c2-6 10-7 14 0 4-7 12-6 14 0 3 8-2 15-14 23z" fill="var(--red)"/><path d="M11 12l1-8 6 5M29 12l-1-8-6 5" fill="var(--red)"/><circle cx="15" cy="17" r="2" fill="#fff"/><circle cx="25" cy="17" r="2" fill="#fff"/><path d="M18 22h4l-2 2z" fill="#fff"/></svg>Kawan</a>
   <nav class="scroll" aria-label="Main">
-    <a href="#give">Give</a><a href="#campaign">Start a campaign</a><a href="#sponsor">Sponsor a pool</a><a href="#donors">Whom to ask</a><a href="#proof">Does it work?</a>
+    <a href="#give">Give</a><a href="#campaign">Start a campaign</a><a href="#sponsor">Sponsor a pool</a><a href="#donors">Whom to ask</a><a href="#embed">Add to your site</a><a href="#proof">Does it work?</a>
   </nav>
 </header>
 <main>
@@ -112,6 +112,55 @@
   </div>
 </section>
 
+<section id="v-embed" hidden>
+  <div class="band">
+    <h1>Add Kawan to a pet listing</h1>
+    <p class="lead">One script and one tag put matched giving beside any animal. The listing already holds the facts the model needs.</p>
+    <div class="split">
+      <form id="emForm" autocomplete="off">
+        <fieldset><legend>What the listing says</legend>
+          <label>Name<input id="e-name" maxlength="24" value="Arang"></label>
+          <label>Type<select id="e-type"><option value="dog">Dog</option><option value="cat">Cat</option></select></label>
+          <label>Age in months<input id="e-age" type="number" min="0" max="240" value="40" inputmode="numeric"></label>
+          <label>Photos<input id="e-photos" type="number" min="0" max="30" value="2" inputmode="numeric"></label>
+          <label>Vaccinated<select id="e-vaccinated"><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
+          <label>Neutered<select id="e-neutered"><option value="no">No</option><option value="yes">Yes</option><option value="unsure">Not sure</option></select></label>
+          <label class="wide">Sponsor<input id="e-sponsor" maxlength="60" value="Klinik Haiwan Seri Murni"></label>
+        </fieldset>
+        <span class="lbl">Code to paste</span>
+        <pre id="e-code" tabindex="0"></pre>
+        <button type="button" id="e-copy">Copy the code</button> <span id="e-done" role="status"></span>
+        <p class="note"><a href="listing.html">See it on a sample listing page</a>, which has its own design and only that code added.</p>
+      </form>
+      <aside><div class="row" role="group" aria-label="Version shown" id="e-ver"><button type="button" data-v="match" aria-pressed="true">With match</button><button type="button" data-v="plain" aria-pressed="false">Without match</button></div><div id="e-widget"></div></aside>
+    </div>
+  </div>
+  <div class="band tint">
+    <h2>Test the match on your own visitors</h2>
+    <p class="lead">Our evidence comes from US donors, so the widget can run the trial again. Half of visitors see the match and half do not, chosen at random.</p>
+    <div class="split">
+      <form id="plForm" autocomplete="off">
+        <fieldset><legend>Plan the trial</legend>
+          <label>Visitors who give, %<input id="p-base" type="number" min="0.05" max="50" step="0.05" value="0.7" inputmode="decimal"></label>
+          <label>Smallest rise worth finding, %<input id="p-lift" type="number" min="5" max="300" step="5" value="25" inputmode="numeric"></label>
+          <label class="wide">Visitors who see the widget each month<input id="p-month" type="number" min="1" max="100000000" step="1000" value="20000" inputmode="numeric"></label>
+        </fieldset>
+        <div id="p-out" aria-live="polite"></div>
+      </form>
+      <aside>
+        <h3>Read the result</h3>
+        <form id="rdForm" autocomplete="off">
+          <table><thead><tr><th>Version</th><th>Visitors</th><th>Gave</th></tr></thead><tbody>
+          <tr><td>Without match</td><td><input id="r-n0" aria-label="Visitors without match" type="number" min="0" inputmode="numeric" value="21000"></td><td><input id="r-g0" aria-label="Gave without match" type="number" min="0" inputmode="numeric" value="146"></td></tr>
+          <tr><td>With match</td><td><input id="r-n1" aria-label="Visitors with match" type="number" min="0" inputmode="numeric" value="21100"></td><td><input id="r-g1" aria-label="Gave with match" type="number" min="0" inputmode="numeric" value="190"></td></tr></tbody></table>
+        </form>
+        <div class="row" style="margin:12px 0"><button type="button" id="r-early">Made-up trial, half done</button><button type="button" id="r-done">Made-up trial, finished</button><button type="button" id="r-us">Real US trial, 2005</button></div>
+        <div id="r-out" aria-live="polite"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
 <section id="v-proof" hidden>
   <div class="band">
     <h1>Does it work?</h1>
@@ -143,7 +192,7 @@
     <h2>What we do not claim</h2>
     <ul class="limits">
       <li>The wait model does not know about medical urgency. It sets an order and a cap, and the rescuer decides.</li>
-      <li>The match and donor evidence comes from US donors answering paper mail in 2005. The first job after launch is to repeat the experiment in Malaysia.</li>
+      <li>The match and donor evidence comes from US donors answering paper mail in 2005. So the widget can <a href="#embed">repeat the experiment</a> on Malaysian visitors.</li>
       <li>Most matched gifts would probably have come without a match. The sponsor's own money is the main new money.</li>
     </ul>
   </div>
@@ -152,6 +201,6 @@
 <footer class="band"><p>Kawan is a hackathon prototype for the PetFinder.my AI Fur Good challenge. It is not run by PetFinder.my and never contacts its website.</p></footer>
 
 <dialog id="gift" aria-labelledby="g-title"><form method="dialog" id="giftForm"></form></dialog>
-<script src="data.js"></script><script src="engine.js"></script><script src="animals.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="engine.js"></script><script src="animals.js"></script><script src="widget.js"></script><script src="app.js"></script>
 </body>
 </html>

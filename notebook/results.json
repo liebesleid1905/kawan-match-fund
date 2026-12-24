@@ -357,5 +357,31 @@
   ]
  },
  "fee_on_rm5_fpx": 0.25,
- "runtime_s": 19
+ "trial_replay": {
+  "rate0": 0.017858212980164198,
+  "rate1": 0.02203856749311295,
+  "diff": 0.00418035451294875,
+  "lo": 0.0016274981218577515,
+  "hi": 0.006733210904039749,
+  "p": 0.0013294752096406173,
+  "split_p": 0.9445817332068982
+ },
+ "trial_plan": {
+  "0.5% give, lift 15%": 298382,
+  "0.5% give, lift 25%": 112382,
+  "0.5% give, lift 40%": 46804,
+  "0.7% give, lift 15%": 212668,
+  "0.7% give, lift 25%": 80088,
+  "0.7% give, lift 40%": 33348,
+  "1.6% give, lift 15%": 92132,
+  "1.6% give, lift 25%": 34678,
+  "1.6% give, lift 40%": 14428
+ },
+ "trial_sim": {
+  "visitors_per_version": 40044,
+  "false_alarm_planned": 0.048,
+  "false_alarm_peeking": 0.242,
+  "power": 0.798
+ },
+ "runtime_s": 22
 }
