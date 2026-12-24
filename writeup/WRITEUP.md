@@ -2,7 +2,7 @@
 
 **Subtitle:** A sponsor's pool doubles small gifts to the rescue animals likely to wait longest. Every model runs in the browser.
 
-**Live demo:** [LIVE_DEMO_URL] · **Code:** [GITHUB_URL] · **Video:** [YOUTUBE_URL] · **Notebook:** attached
+**Live demo:** https://liebesleid1905.github.io/kawan-match-fund/ · **Code:** https://github.com/liebesleid1905/kawan-match-fund · **Video:** [YOUTUBE_URL] · **Notebook:** attached
 
 ## The problem
 
