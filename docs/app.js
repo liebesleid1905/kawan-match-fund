@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id), K = Kawan, R = K.R;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const rm = v => "RM" + (Math.round(v * 100) / 100).toLocaleString("en-MY", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+let lang = KawanText.choose(); const L = KawanText.make(() => lang), page = L.page(document.body);   // page holds the fixed text, collected before anything is drawn
 
 /* Made-up animals. Each goal is worked out by the wait model when the page loads. */
 const P = (id, name, line, art, bg, f, given, matched, fresh) => ({ id, name, line, art, bg, f: { gender: 1, size: 2, fur: 1, vaccinated: 1, dewormed: 1, sterilized: 1, health: 1, quantity: 1, fee: 0, photos: 3, video: 0, desc_len: 260, breed_group: 0, cat: 0, ...f }, given, matched, fresh });
@@ -22,7 +23,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const goalOf = p => K.careGoal(p.f, p.costs);
 const room = p => Math.max(0, goalOf(p).total - p.given - p.matched);
-const pic = p => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : animalSvg(p.art, `Drawing of ${esc(p.name)}`);
+const pic = p => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : animalSvg(p.art, L`Drawing of ${esc(p.name)}`);
 
 /* Give */
 function wall() {
@@ -30,20 +31,20 @@ function wall() {
   $("wall").innerHTML = `<svg viewBox="0 0 ${w} 192">${xs.map((k, i) => `<g transform="translate(${14 + i * 152} ${i % 2 ? 14 : 30}) scale(${i % 3 ? .82 : .9})">${animalArt(SEED[k].art)}</g>`).join("")}<rect y="158" width="${w}" height="38" fill="light-dark(#e98a1f,#5b3a4a)"/><path d="M0 158h${w}" stroke="light-dark(#fff3d1,#8d6a5a)" stroke-width="5"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 62} 178h62M${i * 62 + (i % 2 ? 0 : 31)} 162v16M${i * 62 + 31 - (i % 2 ? 0 : 31)} 178v18" stroke="light-dark(#c96f10,#442a38)" stroke-width="2.5"/>`).join("")}</svg>`;
 }
 function drawGive() {
-  $("pool").innerHTML = `<b>${rm(S.left)}</b> left to match, from ${esc(S.sponsor)}<div class="bar"><i style="width:${100 * S.left / S.total}%"></i></div>You have ${rm(Math.max(0, K.RULES.payerMonthly - S.payer))} of matching left this month.`;
+  $("pool").innerHTML = `${L`<b>${rm(S.left)}</b> left to match, from ${esc(S.sponsor)}`}<div class="bar"><i style="width:${100 * S.left / S.total}%"></i></div>${L`You have ${rm(Math.max(0, K.RULES.payerMonthly - S.payer))} of matching left this month.`}`;
   const list = S.pets.filter(p => filter === "all" || (filter === "cat") === !!+p.f.cat).map(p => ({ p, d: goalOf(p).days, r: room(p) })).sort((a, b) => (b.r > 0) - (a.r > 0) || b.d - a.d);
-  $("cards").innerHTML = list.map(({ p, r }) => { const g = goalOf(p).total; return `<article class="card"><div class="pic" style="background:${p.bg}">${pic(p)}</div><h3>${esc(p.name)}</h3><p>${esc(p.line)}</p><div class="bar" title="${rm(p.given)} given, ${rm(p.matched)} matched"><i style="width:${100 * p.given / g}%"></i><i class="m" style="width:${100 * p.matched / g}%"></i></div><small>${r > 0 ? `${rm(p.given)} given + ${rm(p.matched)} matched of ${rm(g)}` : `Fully funded at ${rm(g)}`}</small><button class="go" data-give="${esc(p.id)}" ${r > 0 ? "" : "disabled"}>${r > 0 ? "Give to " + esc(p.name) : "Goal reached"}</button></article>`; }).join("") || "<p>No animals here yet.</p>";
+  $("cards").innerHTML = list.map(({ p, r }) => { const g = goalOf(p).total; return `<article class="card"><div class="pic" style="background:${p.bg}">${pic(p)}</div><h3>${esc(p.name)}</h3><p>${esc(p.mine ? p.line : L(p.line))}</p><div class="bar" title="${L`${rm(p.given)} given, ${rm(p.matched)} matched`}"><i style="width:${100 * p.given / g}%"></i><i class="m" style="width:${100 * p.matched / g}%"></i></div><small>${r > 0 ? L`${rm(p.given)} given + ${rm(p.matched)} matched of ${rm(g)}` : L`Fully funded at ${rm(g)}`}</small><button class="go" data-give="${esc(p.id)}" ${r > 0 ? "" : "disabled"}>${r > 0 ? L`Give to ${esc(p.name)}` : L`Goal reached`}</button></article>`; }).join("") || `<p>${L`No animals here yet.`}</p>`;
 }
 let cur = null, amount = 10, pay = "qr";
 const quote = () => K.matchFor({ gift: Math.min(amount, room(cur)), pool: S.left, payerMatched: S.payer, petRoom: Math.max(0, room(cur) - amount), deviceCount: S.dev[cur.id] || 0, newOwner: !!cur.fresh, linked: !!cur.mine, petMatched: cur.matched });
 function drawGift() {
   const r = room(cur), ok = Number.isFinite(amount) && amount >= 1 && amount <= r, q = ok ? quote() : { match: 0, why: "" }, fee = ok ? K.FEES[pay].fee(amount) : 0, g = goalOf(cur);
-  $("g-sum").innerHTML = ok ? `<span class="big">${rm(amount + q.match)}</span> for ${esc(cur.name)}: ${rm(amount)} from you${q.match ? ` and ${rm(q.match)} from the pool` : ""}.${q.why ? `<br><small>${esc(q.why)}</small>` : ""}<br><small>About ${Math.max(1, Math.round((amount + q.match - fee) / Math.max(.5, g.perDay * cur.f.quantity)))} days of care. Payment fee ${rm(fee)} (${pct(fee / amount)} of your gift).${pay === "fpx" && amount < 100 ? " DuitNow QR costs less at this size." : ""}</small>` : `<span class="err">Enter an amount from RM1 to ${rm(r)}.</span>`;
+  $("g-sum").innerHTML = ok ? `<span class="big">${rm(amount + q.match)}</span> ${q.match ? L`for ${esc(cur.name)}: ${rm(amount)} from you and ${rm(q.match)} from the pool.` : L`for ${esc(cur.name)}: ${rm(amount)} from you.`}${q.why ? `<br><small>${esc(L(q.why))}</small>` : ""}<br><small>${L`About ${Math.max(1, Math.round((amount + q.match - fee) / Math.max(.5, g.perDay * cur.f.quantity)))} days of care. Payment fee ${rm(fee)} (${pct(fee / amount)} of your gift).`}${pay === "fpx" && amount < 100 ? " " + L`DuitNow QR costs less at this size.` : ""}</small>` : `<span class="err">${L`Enter an amount from RM1 to ${rm(r)}.`}</span>`;
   $("g-pay").disabled = !ok; $("giftForm").querySelectorAll("[data-a]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.a === amount)); $("giftForm").querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === pay));
 }
 function openGift(id) {
   cur = S.pets.find(p => p.id === id); if (!cur) return; const r = room(cur); amount = Math.min(10, r);
-  $("giftForm").innerHTML = `<h2 id="g-title">Give to ${esc(cur.name)}</h2><div class="row">${[5, 10, 25, 50].filter(a => a <= r).map(a => `<button type="button" data-a="${a}">RM${a}</button>`).join("")}</div><label>Another amount, RM<input id="g-amt" type="number" min="1" step="1" inputmode="decimal" value="${amount}"></label><div style="height:12px"></div><span class="lbl">Pay with</span><div class="row">${Object.entries(K.FEES).map(([k, f]) => `<button type="button" data-p="${k}">${f.name}</button>`).join("")}</div><p id="g-sum" aria-live="polite"></p><div class="row"><button type="button" class="go" id="g-pay">Pay (simulated)</button><button type="button" id="g-close">Cancel</button></div>`;
+  $("giftForm").innerHTML = `<h2 id="g-title">${L`Give to ${esc(cur.name)}`}</h2><div class="row">${[5, 10, 25, 50].filter(a => a <= r).map(a => `<button type="button" data-a="${a}">RM${a}</button>`).join("")}</div><label>${L`Another amount, RM`}<input id="g-amt" type="number" min="1" step="1" inputmode="decimal" value="${amount}"></label><div style="height:12px"></div><span class="lbl">${L`Pay with`}</span><div class="row">${Object.entries(K.FEES).map(([k, f]) => `<button type="button" data-p="${k}">${L(f.name)}</button>`).join("")}</div><p id="g-sum" aria-live="polite"></p><div class="row"><button type="button" class="go" id="g-pay">${L`Pay (simulated)`}</button><button type="button" id="g-close">${L`Cancel`}</button></div>`;
   drawGift(); if (!$("gift").open) $("gift").showModal();
 }
 $("giftForm").addEventListener("click", e => {
@@ -54,7 +55,7 @@ $("giftForm").addEventListener("click", e => {
   else if (b.id === "g-pay") {
     const q = quote(), fee = K.FEES[pay].fee(amount);
     cur.given += amount; cur.matched += q.match; S.left -= q.match; S.payer += q.match; if (q.match) S.dev[cur.id] = (S.dev[cur.id] || 0) + 1; save(); drawGive();
-    $("giftForm").innerHTML = `<h2 id="g-title">Thank you from ${esc(cur.name)}</h2><dl><dt>Your gift</dt><dd>${rm(amount)}</dd><dt>Payment fee</dt><dd>−${rm(fee)}</dd><dt>Match reserved</dt><dd>${rm(q.match)}</dd><dt class="t">For ${esc(cur.name)}'s care</dt><dd class="t">${rm(amount - fee + q.match)}</dd></dl><p>The match is paid to a vet or feed supplier against an invoice, never in cash. This was a simulated payment.</p><button type="button" class="go" id="g-close">Done</button>`;
+    $("giftForm").innerHTML = `<h2 id="g-title">${L`Thank you from ${esc(cur.name)}`}</h2><dl><dt>${L`Your gift`}</dt><dd>${rm(amount)}</dd><dt>${L`Payment fee`}</dt><dd>−${rm(fee)}</dd><dt>${L`Match reserved`}</dt><dd>${rm(q.match)}</dd><dt class="t">${L`For ${esc(cur.name)}'s care`}</dt><dd class="t">${rm(amount - fee + q.match)}</dd></dl><p>${L`The match is paid to a vet or feed supplier against an invoice, never in cash. This was a simulated payment.`}</p><button type="button" class="go" id="g-close">${L`Done`}</button>`;
   }
 });
 $("giftForm").addEventListener("input", e => { if (e.target.id === "g-amt") { amount = Math.round(parseFloat(e.target.value) * 100) / 100; drawGift(); } });
@@ -72,27 +73,27 @@ const typicalS = [.973, .767, .497, .280];   // observed shares still waiting in
 function curve(s, name) {
   const W = 420, H = 200, x = d => 44 + d / 100 * (W - 120), y = p => 12 + (1 - p) * (H - 42), pts = v => [[0, 1], [0, v[0]], [7, v[1]], [30, v[2]], [90, v[3]], [100, v[3]]].map(([d, p]) => `${x(d)},${y(p)}`).join(" ");
   const e = s[3], t = typicalS[3], gap = Math.abs(y(e) - y(t)) < 16 ? (e > t ? -9 : 9) : 0;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chance ${esc(name)} is still waiting: ${pct(s[2])} after 30 days, ${pct(s[3])} after 90 days">${[0, .5, 1].map(p => `<path d="M44 ${y(p)}H${x(100)}" stroke="var(--line)"/><text x="38" y="${y(p) + 4}" text-anchor="end">${p * 100}%</text>`).join("")}${[0, 30, 60, 90].map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="middle">${d ? "day " + d : "listed"}</text>`).join("")}<polyline points="${pts(typicalS)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${pts(s)}" fill="none" stroke="var(--plum)" stroke-width="3" stroke-linejoin="round"/><text x="${x(100) + 6}" y="${y(e) + 4 + gap}" style="fill:var(--ink);font-weight:700">${esc(name.slice(0, 9))}</text><text x="${x(100) + 6}" y="${y(t) + 4 - gap}">average</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L`Chance ${esc(name)} is still waiting: ${pct(s[2])} after 30 days, ${pct(s[3])} after 90 days`}">${[0, .5, 1].map(p => `<path d="M44 ${y(p)}H${x(100)}" stroke="var(--line)"/><text x="38" y="${y(p) + 4}" text-anchor="end">${p * 100}%</text>`).join("")}${[0, 30, 60, 90].map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="middle">${d ? L`day ${d}` : L`listed`}</text>`).join("")}<polyline points="${pts(typicalS)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${pts(s)}" fill="none" stroke="var(--plum)" stroke-width="3" stroke-linejoin="round"/><text x="${x(100) + 6}" y="${y(e) + 4 + gap}" style="fill:var(--ink);font-weight:700">${esc(name.slice(0, 9))}</text><text x="${x(100) + 6}" y="${y(t) + 4 - gap}">${L`average`}</text></svg>`;
 }
 function drawPet() {
-  const { f, costs } = readPet(), s = K.survival(K.petVector(f)), g = K.careGoal(f, costs), name = $("f-name").value.trim() || "This animal";
-  const tries = [["five or more photos", f.photos < 5 && { photos: 5 }], ["a story of about 400 characters", f.desc_len < 300 && { desc_len: 400 }], ["a video", !f.video && { video: 1 }], ["deworming done", f.dewormed !== 1 && { dewormed: 1 }]]
+  const { f, costs } = readPet(), s = K.survival(K.petVector(f)), g = K.careGoal(f, costs), name = $("f-name").value.trim() || L`This animal`;
+  const tries = [[L`five or more photos`, f.photos < 5 && { photos: 5 }], [L`a story of about 400 characters`, f.desc_len < 300 && { desc_len: 400 }], [L`a video`, !f.video && { video: 1 }], [L`deworming done`, f.dewormed !== 1 && { dewormed: 1 }]]
     .filter(t => t[1]).map(([n, ch]) => [n, g.days - K.expectedDays(K.survival(K.petVector({ ...f, ...ch })))]).filter(t => t[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  $("petOut").innerHTML = `<h2>${esc(name)} may wait about ${Math.round(g.days)} days</h2><p>Counted over the first 100 days. The line shows the chance of still waiting.</p>${curve(s, name)}
-  <h3>Care goal: ${rm(g.total)}</h3><dl><dt>${Math.round(g.days)} days of care at ${rm(g.perDay)}${f.quantity > 1 ? " × " + f.quantity : ""}</dt><dd>${rm(g.food)}</dd>${g.vaccine ? `<dt>Vaccination</dt><dd>${rm(g.vaccine)}</dd>` : ""}${g.neuter ? `<dt>Neutering</dt><dd>${rm(g.neuter)}</dd>` : ""}</dl>
-  ${tries.length ? `<h3>What shorter waits had in common</h3><ul class="tips">${tries.map(t => `<li>${t[0]}: about ${Math.round(t[1])} ${Math.round(t[1]) === 1 ? "day" : "days"} less</li>`).join("")}</ul><p class="note" style="margin-top:0">A pattern in past listings, not a promise.</p>` : ""}
-  <button type="button" class="go" id="c-add">Publish to the demo</button> <button type="button" id="c-copy">Copy a share message</button><p id="c-done" role="status"></p>`;
+  $("petOut").innerHTML = `<h2>${L`${esc(name)} may wait about ${Math.round(g.days)} days`}</h2><p>${L`Counted over the first 100 days. The line shows the chance of still waiting.`}</p>${curve(s, name)}
+  <h3>${L`Care goal: ${rm(g.total)}`}</h3><dl><dt>${L`${Math.round(g.days)} days of care at ${rm(g.perDay)}`}${f.quantity > 1 ? " × " + f.quantity : ""}</dt><dd>${rm(g.food)}</dd>${g.vaccine ? `<dt>${L`Vaccination`}</dt><dd>${rm(g.vaccine)}</dd>` : ""}${g.neuter ? `<dt>${L`Neutering`}</dt><dd>${rm(g.neuter)}</dd>` : ""}</dl>
+  ${tries.length ? `<h3>${L`What shorter waits had in common`}</h3><ul class="tips">${tries.map(t => `<li>${L`${t[0]}: about ${Math.round(t[1])} ${Math.round(t[1]) === 1 ? L`day` : L`days`} less`}</li>`).join("")}</ul><p class="note" style="margin-top:0">${L`A pattern in past listings, not a promise.`}</p>` : ""}
+  <button type="button" class="go" id="c-add">${L`Publish to the demo`}</button> <button type="button" id="c-copy">${L`Copy a share message`}</button><p id="c-done" role="status"></p>`;
 }
 const ART = { 0: { c: "#c98d55", dark: "#946033", c2: "#fbe9d2", ear: "flop" }, 1: { cat: 1, c: "#a7a0ac", dark: "#77707e", mark: "stripes", c2: "#f3eef5" } };
 $("petOut").addEventListener("click", async e => {
-  const name = $("f-name").value.trim() || "New friend", { f, costs } = readPet(), story = $("f-story").value.trim();
+  const name = $("f-name").value.trim() || L`New friend`, { f, costs } = readPet(), story = $("f-story").value.trim();
   if (e.target.id === "c-add") {
-    const id = "u" + Date.now().toString(36); S.pets.push({ id, name, line: story.length > 110 ? story.slice(0, 107).replace(/\s\S*$/, "") + "…" : story || "Waiting for a home.", art: ART[f.cat], bg: "#c9d8f5", f, costs, given: 0, matched: 0, fresh: true, mine: true, photo }); photo = null; $("f-photo").value = ""; save(); drawGive(); drawSponsor();
-    $("c-done").innerHTML = `${esc(name)} is on the <a href="#give">Give page</a>. Other people's gifts are matched up to RM100 until your first invoice clears. Your own gifts to it are not matched.`;
+    const id = "u" + Date.now().toString(36); S.pets.push({ id, name, line: story.length > 110 ? story.slice(0, 107).replace(/\s\S*$/, "") + "…" : story || L`Waiting for a home.`, art: ART[f.cat], bg: "#c9d8f5", f, costs, given: 0, matched: 0, fresh: true, mine: true, photo }); photo = null; $("f-photo").value = ""; save(); drawGive(); drawSponsor();
+    $("c-done").innerHTML = L`${esc(name)} is on the <a href="#give">Give page</a>. Other people's gifts are matched up to RM100 until your first invoice clears. Your own gifts to it are not matched.`;
   }
   if (e.target.id === "c-copy") {
-    const t = `${name} needs ${rm(K.careGoal(f, costs).total)} for care while waiting for a home. Every ringgit you give is matched 1:1 while the pool lasts.\n\n${name} perlukan ${rm(K.careGoal(f, costs).total)} untuk penjagaan sementara menunggu rumah baharu. Setiap ringgit anda digandakan selagi dana masih ada.`;
-    try { await navigator.clipboard.writeText(t); $("c-done").textContent = "Copied, in English and Malay."; } catch (x) { $("c-done").textContent = t; }
+    const goal = rm(K.careGoal(f, costs).total), both = [`${name} needs ${goal} for care while waiting for a home. Every ringgit you give is matched 1:1 while the pool lasts.`, `${name} memerlukan ${goal} untuk kos penjagaan sementara menunggu rumah baharu. Setiap ringgit derma anda dipadankan 1:1 selagi tabung masih ada.`], t = (lang === "ms" ? both.reverse() : both).join("\n\n");
+    try { await navigator.clipboard.writeText(t); $("c-done").textContent = L`Copied, in English and Malay.`; } catch (x) { $("c-done").textContent = t; }
   }
 });
 $("petForm").addEventListener("input", e => {
@@ -103,7 +104,7 @@ $("petForm").addEventListener("submit", e => e.preventDefault());
 $("f-photo").addEventListener("change", e => {
   const file = e.target.files[0]; photo = null; if (!file) return; const im = new Image();
   im.onload = () => { const c = document.createElement("canvas"), k = Math.min(1, 600 / Math.max(im.width, im.height)); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); photo = c.toDataURL("image/jpeg", .8); URL.revokeObjectURL(im.src); $("f-photos").value = Math.max(1, +$("f-photos").value || 0); drawPet(); };
-  im.onerror = () => { e.target.value = ""; $("c-done").innerHTML = '<span class="err">That file could not be read as an image.</span>'; };
+  im.onerror = () => { e.target.value = ""; $("c-done").innerHTML = `<span class="err">${L`That file could not be read as an image.`}</span>`; };
   im.src = URL.createObjectURL(file);
 });
 
@@ -111,17 +112,17 @@ $("f-photo").addEventListener("change", e => {
 let ratio = 1;
 function drawSponsor() {
   const pool = +$("s-pool").value, pp = R.per_pool[ratio + ":1"], arm = R.arms[ratio]; $("s-out").textContent = rm(pool);
-  $("s-verdict").innerHTML = `<div class="figs"><div><b class="big">${rm(Math.round(pool * pp.public_gifts_matched))}</b><span>in public gifts your pool can match at ${ratio}:1</span></div><div><b class="big">${pct(arm.response, 1)}</b><span>of past donors gave when offered ${ratio}:1 (${pct(R.arms[0].response, 1)} with no match)</span></div></div><p>${ratio === 1 ? "We suggest 1:1. In a trial with 50,083 donors, bigger matches did not bring clearly more gifts." : `${ratio}:1 uses up the pool ${ratio === 2 ? "twice" : "three times"} as fast. In a trial with 50,083 donors it did not bring clearly more gifts than 1:1.`}</p><p class="note" style="margin-top:0">Of the public gifts at 1:1, we estimate the match itself causes about ${rm(Math.round(pool * R.per_pool["1:1"].caused_by_match))}. The range runs from none to ${rm(Math.round(pool * R.per_pool["1:1"].hi))}.</p>`;
+  $("s-verdict").innerHTML = `<div class="figs"><div><b class="big">${rm(Math.round(pool * pp.public_gifts_matched))}</b><span>${L`in public gifts your pool can match at ${ratio}:1`}</span></div><div><b class="big">${pct(arm.response, 1)}</b><span>${L`of past donors gave when offered ${ratio}:1 (${pct(R.arms[0].response, 1)} with no match)`}</span></div></div><p>${ratio === 1 ? L`We suggest 1:1. In a trial with 50,083 donors, bigger matches did not bring clearly more gifts.` : L`${ratio}:1 uses up the pool ${ratio === 2 ? L`twice` : L`three times`} as fast. In a trial with 50,083 donors it did not bring clearly more gifts than 1:1.`}</p><p class="note" style="margin-top:0">${L`Of the public gifts at 1:1, we estimate the match itself causes about ${rm(Math.round(pool * R.per_pool["1:1"].caused_by_match))}. The range runs from none to ${rm(Math.round(pool * R.per_pool["1:1"].hi))}.`}</p>`;
   let left = pool; const rows = S.pets.map(p => ({ p, g: goalOf(p), r: room(p) })).filter(o => o.r > 0).sort((a, b) => b.g.days - a.g.days).map(o => { const share = ratio / (ratio + 1), m = Math.min(left, o.r * share); left -= m; return { ...o, m }; });
   const days = rows.reduce((a, o) => a + (o.m + o.m / ratio) / Math.max(.5, o.g.perDay * o.p.f.quantity), 0);
-  $("spOut").innerHTML = `<h2>Where the pool would go</h2><p>Longest expected wait first, and never past an animal's care goal.</p><table><thead><tr><th>Animal</th><th class="n">Expected wait</th><th class="n">From your pool</th></tr></thead><tbody>${rows.map(o => `<tr><td>${esc(o.p.name)}</td><td class="n">${Math.round(o.g.days)} days</td><td class="n">${rm(Math.round(o.m))}</td></tr>`).join("")}</tbody></table><p style="margin-top:14px">${rows.length ? `With matching public gifts, that covers about ${Math.round(days).toLocaleString("en-MY")} animal-days of care.` : "Every animal here is funded."}${left >= 1 ? ` ${rm(Math.round(left))} stays in the pool for the next animals.` : ""}</p>`;
+  $("spOut").innerHTML = `<h2>${L`Where the pool would go`}</h2><p>${L`Longest expected wait first, and never past an animal's care goal.`}</p><table><thead><tr><th>${L`Animal`}</th><th class="n">${L`Expected wait`}</th><th class="n">${L`From your pool`}</th></tr></thead><tbody>${rows.map(o => `<tr><td>${esc(o.p.name)}</td><td class="n">${L`${Math.round(o.g.days)} days`}</td><td class="n">${rm(Math.round(o.m))}</td></tr>`).join("")}</tbody></table><p style="margin-top:14px">${rows.length ? L`With matching public gifts, that covers about ${Math.round(days).toLocaleString("en-MY")} animal-days of care.` : L`Every animal here is funded.`}${left >= 1 ? " " + L`${rm(Math.round(left))} stays in the pool for the next animals.` : ""}</p>`;
 }
 $("s-pool").addEventListener("input", drawSponsor);
 $("s-ratio").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ratio = +b.dataset.r; $("s-ratio").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSponsor(); });
-$("spForm").addEventListener("submit", e => { e.preventDefault(); const n = $("s-name").value.trim() || "A friend", v = +$("s-pool").value; S.sponsor = n; S.total = S.left + v; S.left += v; save(); drawGive(); $("s-done").innerHTML = `Added. ${rm(S.left)} is now ready to match on the <a href="#give">Give page</a>, at 1:1.`; });
+$("spForm").addEventListener("submit", e => { e.preventDefault(); const n = $("s-name").value.trim() || L`A friend`, v = +$("s-pool").value; S.sponsor = n; S.total = S.left + v; S.left += v; save(); drawGive(); $("s-done").innerHTML = L`Added. ${rm(S.left)} is now ready to match on the <a href="#give">Give page</a>, at 1:1.`; });
 
 /* Donors */
-const SAMPLE = `Name,Months since last gift,Number of gifts,Years giving,Largest gift (RM)
+const HEADS = ["Name,Months since last gift,Number of gifts,Years giving,Largest gift (RM)", "Nama,Bulan sejak derma terakhir,Bilangan derma,Tahun menderma,Derma terbesar (RM)"], PEOPLE = `
 Aisyah,1,24,3,30
 Wei Ling,14,2,2,100
 Kumar,3,9,4,50
@@ -139,52 +140,52 @@ Lina,4,1,1,30
 Azman,22,1,2,50`;
 let ranked = [];
 function drawDonors() {
-  const { rows, errors } = K.parseDonors($("d-csv").value), sc = K.donorScores(rows); $("d-err").innerHTML = errors.slice(0, 5).map(x => `<p class="err">${esc(x)}</p>`).join("") + (errors.length > 5 ? `<p class="err">And ${errors.length - 5} more rows.</p>` : "");
+  const { rows, errors } = K.parseDonors($("d-csv").value, L`Row`), sc = K.donorScores(rows); $("d-err").innerHTML = errors.slice(0, 5).map(x => `<p class="err">${esc(L.from(x))}</p>`).join("") + (errors.length > 5 ? `<p class="err">${L`And ${errors.length - 5} more rows.`}</p>` : "");
   ranked = rows.map((r, i) => ({ ...r, s: sc[i] })).sort((a, b) => b.s - a.s); const n = Math.max(1, Math.round(ranked.length * .2)), top = ranked[0]?.s || 1;
-  $("dnOut").innerHTML = ranked.length ? `<h2>Start with ${n === 1 ? "this person" : `these ${n} people`}</h2><p>In the trial, the top fifth of the list held ${pct(R.donor["Boosted model (used)"].gifts_in_top20)} of everyone who gave.</p>${ranked.slice(0, 60).map((r, i) => `<div class="hb"><span>${esc(r.name)}${i < n ? ' <span class="tag">first</span>' : ""}</span><div><i class="${i < n ? "on" : ""}" style="width:${100 * r.s / top}%"></i></div><b>${i + 1}</b></div>`).join("")}${ranked.length > 60 ? `<p>Showing 60 of ${ranked.length}. The copied list has everyone.</p>` : ""}<button type="button" id="d-copy">Copy the ranked list</button> <span id="d-done" role="status"></span><p class="note">Bars compare people within this list. They are not chances of giving, because the model learned from US donors.</p>` : "<h2>Your ranked list appears here</h2>";
+  $("dnOut").innerHTML = ranked.length ? `<h2>${n === 1 ? L`Start with this person` : L`Start with these ${n} people`}</h2><p>${L`In the trial, the top fifth of the list held ${pct(R.donor["Boosted model (used)"].gifts_in_top20)} of everyone who gave.`}</p>${ranked.slice(0, 60).map((r, i) => `<div class="hb"><span>${esc(r.name)}${i < n ? ` <span class="tag">${L`first`}</span>` : ""}</span><div><i class="${i < n ? "on" : ""}" style="width:${100 * r.s / top}%"></i></div><b>${i + 1}</b></div>`).join("")}${ranked.length > 60 ? `<p>${L`Showing 60 of ${ranked.length}. The copied list has everyone.`}</p>` : ""}<button type="button" id="d-copy">${L`Copy the ranked list`}</button> <span id="d-done" role="status"></span><p class="note">${L`Bars compare people within this list. They are not chances of giving, because the model learned from US donors.`}</p>` : `<h2>${L`Your ranked list appears here`}</h2>`;
 }
-$("d-csv").value = SAMPLE; let dnWait = 0; $("d-csv").addEventListener("input", () => { clearTimeout(dnWait); dnWait = setTimeout(drawDonors, 120); });   // a long paste can fire once per line
+let dnWait = 0; $("d-csv").addEventListener("input", () => { clearTimeout(dnWait); dnWait = setTimeout(drawDonors, 120); });   // a long paste can fire once per line
 $("d-file").addEventListener("change", async e => { const f = e.target.files[0]; if (f) { $("d-csv").value = await f.text(); drawDonors(); } });
 $("dnForm").addEventListener("submit", e => e.preventDefault());
-$("dnOut").addEventListener("click", async e => { if (e.target.id !== "d-copy") return; const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v, t = "Rank,Name\n" + ranked.map((r, i) => `${i + 1},${q(r.name)}`).join("\n"); try { await navigator.clipboard.writeText(t); $("d-done").textContent = "Copied."; } catch (x) { $("d-done").textContent = "Copying is blocked in this browser."; } });
+$("dnOut").addEventListener("click", async e => { if (e.target.id !== "d-copy") return; const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v, t = L`Rank,Name` + "\n" + ranked.map((r, i) => `${i + 1},${q(r.name)}`).join("\n"); try { await navigator.clipboard.writeText(t); $("d-done").textContent = L`Copied.`; } catch (x) { $("d-done").textContent = L`Copying is blocked in this browser.`; } });
 
 /* Proof */
 const bars = (rows, on, max, fmt = v => pct(v)) => rows.map(([n, v]) => `<div class="hb"><span>${n}</span><div><i class="${n === on ? "on" : ""}" style="width:${Math.max(0, 100 * v / max)}%"></i></div><b>${fmt(Math.max(0, v))}</b></div>`).join("");
 function drawProof() {
   const a = R.allocation, d = R.donor, m = R.arms;
-  $("proof").innerHTML = `<div><h3>Money reaches animals that really wait</h3>${bars([["Random", a["Random animals"].waited_over_100d], ["Fewest photos", a["Fewest photos"].waited_over_100d], ["Oldest first", a["Oldest animals"].waited_over_100d], ["Logistic model", a["Logistic hazard"].waited_over_100d], ["Kawan", a["Boosted hazard (used)"].waited_over_100d]], "Kawan", .6)}<p>Share of funded animals that waited over 100 days, when the pool covers one in five. ${R.n_pets.toLocaleString("en")} past listings, with whole rescuers held out.</p></div>
-  <div><h3>A 1:1 match is enough</h3>${bars([["No match", m[0].response], ["1:1", m[1].response], ["2:1", m[2].response], ["3:1", m[3].response]], "1:1", .026, v => pct(v, 2))}<p>Share of donors who gave, in a randomised trial. Any match beat none (p = ${R.tests["Any match vs none, response"].p.toFixed(3)}). The gap between 3:1 and 1:1 could be chance (p = ${R.tests["3:1 vs 1:1, response"].p.toFixed(2)}).</p></div>
-  <div><h3>Ask a fifth, reach most givers</h3>${bars([["Random", .2], ["RFM score", d["Classic RFM score"].gifts_in_top20], ["Most recent", d["Most recent first"].gifts_in_top20], ["Logistic model", d["Logistic regression"].gifts_in_top20], ["Kawan", d["Boosted model (used)"].gifts_in_top20]], "Kawan", .65)}<p>Share of all gifts found in the top fifth of the list. ${R.n_donors.toLocaleString("en")} donors, five-fold cross-validation.</p></div>`;
+  $("proof").innerHTML = `<div><h3>${L`Money reaches animals that really wait`}</h3>${bars([[L`Random`, a["Random animals"].waited_over_100d], [L`Fewest photos`, a["Fewest photos"].waited_over_100d], [L`Oldest first`, a["Oldest animals"].waited_over_100d], [L`Logistic model`, a["Logistic hazard"].waited_over_100d], ["Kawan", a["Boosted hazard (used)"].waited_over_100d]], "Kawan", .6)}<p>${L`Share of funded animals that waited over 100 days, when the pool covers one in five. ${R.n_pets.toLocaleString("en")} past listings, with whole rescuers held out.`}</p></div>
+  <div><h3>${L`A 1:1 match is enough`}</h3>${bars([[L`No match`, m[0].response], ["1:1", m[1].response], ["2:1", m[2].response], ["3:1", m[3].response]], "1:1", .026, v => pct(v, 2))}<p>${L`Share of donors who gave, in a randomised trial. Any match beat none (p = ${R.tests["Any match vs none, response"].p.toFixed(3)}). The gap between 3:1 and 1:1 could be chance (p = ${R.tests["3:1 vs 1:1, response"].p.toFixed(2)}).`}</p></div>
+  <div><h3>${L`Ask a fifth, reach most givers`}</h3>${bars([[L`Random`, .2], [L`RFM score`, d["Classic RFM score"].gifts_in_top20], [L`Most recent`, d["Most recent first"].gifts_in_top20], [L`Logistic model`, d["Logistic regression"].gifts_in_top20], ["Kawan", d["Boosted model (used)"].gifts_in_top20]], "Kawan", .65)}<p>${L`Share of all gifts found in the top fifth of the list. ${R.n_donors.toLocaleString("en")} donors, five-fold cross-validation.`}</p></div>`;
   const e = R.econ_per_1000, row = (n, k) => `<tr><td>${n}</td>${e[k].map(v => `<td class="n">${k === "gifts" ? Math.round(v) : k === "cost_share_pct" ? Math.round(v) + "%" : "RM" + Math.round(v)}</td>`).join("")}</tr>`;
-  $("econ").innerHTML = `<thead><tr><th>Per 1,000 monthly users</th><th class="n">Low</th><th class="n">Middle</th><th class="n">High</th></tr></thead><tbody>${row("Gifts made", "gifts")}${row("Public gifts", "public")}${row("Sponsor match", "sponsor_match")}${row("Payment fees", "fees")}${row("Hosting and domain", "running_cost")}${row("Left for animals", "net")}</tbody>`;
+  $("econ").innerHTML = `<thead><tr><th>${L`Per 1,000 monthly users`}</th><th class="n">${L`Low`}</th><th class="n">${L`Middle`}</th><th class="n">${L`High`}</th></tr></thead><tbody>${row(L`Gifts made`, "gifts")}${row(L`Public gifts`, "public")}${row(L`Sponsor match`, "sponsor_match")}${row(L`Payment fees`, "fees")}${row(L`Hosting and domain`, "running_cost")}${row(L`Left for animals`, "net")}</tbody>`;
 }
 function drawAttack() {
   const fakes = +$("a-fakes").value, accounts = +$("a-acc").value, on = { payer: $("a-payer").checked, goal: $("a-goal").checked, link: $("a-link").checked, fresh: $("a-fresh").checked }; $("a-fo").textContent = fakes; $("a-ao").textContent = accounts;
   const o = { fake: 0, real: 0, left: 0 }; for (let i = 1; i <= 20; i++) { const r = K.attack({ fakes, accounts, on, seed: i * 7919 }); for (const k in o) o[k] += r[k] / 20; }
-  $("atOut").innerHTML = `<b class="big">${pct(o.fake)}</b><p>of a RM5,000 pool gets reserved for fake animals.</p>${bars([["Fake animals", o.fake], ["Real animals", o.real], ["Unused", o.left]], "Fake animals", 1)}<p>Reserved is not paid. A match is released only to a vet or supplier with an invoice. Without one, it goes back to the pool.</p>`;
+  $("atOut").innerHTML = `<b class="big">${pct(o.fake)}</b><p>${L`of a RM5,000 pool gets reserved for fake animals.`}</p>${bars([[L`Fake animals`, o.fake], [L`Real animals`, o.real], [L`Unused`, o.left]], L`Fake animals`, 1)}<p>${L`Reserved is not paid. A match is released only to a vet or supplier with an invoice. Without one, it goes back to the pool.`}</p>`;
 }
 $("atForm").addEventListener("input", drawAttack); $("atForm").addEventListener("submit", e => e.preventDefault());
-$("selftest").addEventListener("click", () => { const t = performance.now(), p = K.parity(); $("st-out").textContent = p.bad.length ? `${p.bad.length} of ${p.total} cases differ.` : `All ${p.total} cases match the notebook, in ${Math.max(1, Math.round(performance.now() - t))} ms.`; });
+$("selftest").addEventListener("click", () => { const t = performance.now(), p = K.parity(); $("st-out").textContent = p.bad.length ? L`${p.bad.length} of ${p.total} cases differ.` : L`All ${p.total} cases match the notebook, in ${Math.max(1, Math.round(performance.now() - t))} ms.`; });
 
 /* Add to your site */
 let ver = "match", trialK = 1;
-const listing = () => ({ name: $("e-name").value.trim() || "Arang", type: $("e-type").value, age: $("e-age").value, photos: $("e-photos").value, vaccinated: $("e-vaccinated").value, neutered: $("e-neutered").value, sponsor: $("e-sponsor").value.trim(), pool: 1340 });
+const listing = () => ({ name: $("e-name").value.trim() || "Arang", type: $("e-type").value, age: $("e-age").value, photos: $("e-photos").value, vaccinated: $("e-vaccinated").value, neutered: $("e-neutered").value, sponsor: $("e-sponsor").value.trim(), pool: 1340, lang: lang === "ms" ? "ms" : "" });
 const snippet = () => { const l = listing(); return `<div data-kawan data-trial="on"${Object.entries(l).filter(([, v]) => v !== "").map(([k, v]) => `\n  data-${k}="${esc(v)}"`).join("")}></div>\n<script src="https://liebesleid1905.github.io/kawan-match-fund/widget.js"><\/script>`; };
 function drawEmbed() { $("e-code").textContent = snippet(); KawanWidget.mount($("e-widget"), listing(), { arm: ver }); }
 $("emForm").addEventListener("input", drawEmbed); $("emForm").addEventListener("submit", e => e.preventDefault());
 $("e-ver").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ver = b.dataset.v; $("e-ver").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawEmbed(); });
-$("e-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(snippet()); $("e-done").textContent = "Copied."; } catch (x) { $("e-done").textContent = "Copying is blocked here. Select the code above."; } });
+$("e-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(snippet()); $("e-done").textContent = L`Copied.`; } catch (x) { $("e-done").textContent = L`Copying is blocked here. Select the code above.`; } });
 const count = v => Math.round(v).toLocaleString("en-MY"), planned = () => { const b = num("p-base", .05, 50, .7) / 100, l = num("p-lift", 5, 300, 25) / 100; if (b * (1 + l) >= 1) return null; const [a, c] = K.visitorsNeeded(b, l, trialK); return a + c; };
 function drawPlan() {
   const n = planned(), m = n && n / num("p-month", 1, 1e8, 20000);
-  $("p-out").innerHTML = n ? `<b class="big">${count(n)}</b><p>visitors in total, or about ${m < 1.5 ? "one month or less" : m > 120 ? "more than ten years" : `${Math.max(2, Math.round(m))} months`} at your traffic.</p>${m > 12 ? "<p>That is long. Run it across many listings, or look for a larger rise.</p>" : ""}<p class="note">With this many, a real rise of that size is found 80% of the time. When there is no real rise, the test still claims one about ${pct(R.trial_sim.false_alarm_planned)} of the time. Checking 20 times and stopping early raises that to ${pct(R.trial_sim.false_alarm_peeking)}.</p>` : '<p class="err">Those two numbers together pass 100%. Lower one of them.</p>';
+  $("p-out").innerHTML = n ? `<b class="big">${count(n)}</b><p>${L`visitors in total, or about ${m < 1.5 ? L`one month or less` : m > 120 ? L`more than ten years` : L`${Math.max(2, Math.round(m))} months`} at your traffic.`}</p>${m > 12 ? `<p>${L`That is long. Run it across many listings, or look for a larger rise.`}</p>` : ""}<p class="note">${L`With this many, a real rise of that size is found 80% of the time. When there is no real rise, the test still claims one about ${pct(R.trial_sim.false_alarm_planned)} of the time. Checking 20 times and stopping early raises that to ${pct(R.trial_sim.false_alarm_peeking)}.`}</p>` : `<p class="err">${L`Those two numbers together pass 100%. Lower one of them.`}</p>`;
   drawRead();
 }
 function drawRead() {
   const v = ["r-n0", "r-g0", "r-n1", "r-g1"].map(i => $(i).value.trim() === "" ? NaN : Number($(i).value)), t = K.verdict(...v, planned() || Infinity, trialK), pp = x => (100 * x).toFixed(2);
-  const head = { invalid: "Check the four numbers", split: "The split looks broken", early: `Keep going: ${count(t.seen)} of ${count(t.planned)} visitors`, works: "The match brings more givers", hurts: "The match brings fewer givers", unclear: "No clear difference" }[t.state];
-  const text = { invalid: "Use whole numbers, with no more givers than visitors.", split: "One version got far more visitors than planned. Fix the cause before reading anything into the result.", early: "No verdict yet. Stopping early because a result looks good is how false wins happen.", works: "Keep it at 1:1 for everyone.", hurts: "Turn the match off and ask why.", unclear: "The true effect may be small or zero. Do not pay for a bigger match on this evidence." }[t.state];
-  $("r-out").innerHTML = `<h3>${head}</h3><p>${text}</p>${["works", "hurts", "unclear"].includes(t.state) ? `<p>${pp(t.rate0)}% gave without the match and ${pp(t.rate1)}% with it. The gap is ${pp(t.diff)} points, and plausibly between ${pp(t.lo)} and ${pp(t.hi)} (p = ${t.p < .001 ? "under 0.001" : t.p.toFixed(3)}).</p>` : ""}`;
+  const head = { invalid: L`Check the four numbers`, split: L`The split looks broken`, early: L`Keep going: ${count(t.seen)} of ${count(t.planned)} visitors`, works: L`The match brings more givers`, hurts: L`The match brings fewer givers`, unclear: L`No clear difference` }[t.state];
+  const text = { invalid: L`Use whole numbers, with no more givers than visitors.`, split: L`One version got far more visitors than planned. Fix the cause before reading anything into the result.`, early: L`No verdict yet. Stopping early because a result looks good is how false wins happen.`, works: L`Keep it at 1:1 for everyone.`, hurts: L`Turn the match off and ask why.`, unclear: L`The true effect may be small or zero. Do not pay for a bigger match on this evidence.` }[t.state];
+  $("r-out").innerHTML = `<h3>${head}</h3><p>${text}</p>${["works", "hurts", "unclear"].includes(t.state) ? `<p>${L`${pp(t.rate0)}% gave without the match and ${pp(t.rate1)}% with it. The gap is ${pp(t.diff)} points, and plausibly between ${pp(t.lo)} and ${pp(t.hi)} (p = ${t.p < .001 ? L`under 0.001` : t.p.toFixed(3)}).`}</p>` : ""}`;
 }
 $("plForm").addEventListener("input", drawPlan); $("plForm").addEventListener("submit", e => e.preventDefault());
 $("rdForm").addEventListener("input", () => { trialK = 1; drawPlan(); }); $("rdForm").addEventListener("submit", e => e.preventDefault());
@@ -196,5 +197,15 @@ preset("r-early", 1, .7, 25, [21000, 146, 21100, 190]); preset("r-done", 1, .7, 
 const VIEWS = ["give", "campaign", "sponsor", "donors", "embed", "proof"];
 function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "give"; if (v === "sponsor") drawSponsor(); VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); const c = document.querySelector("nav a[aria-current]"), n = c.parentNode; n.scrollLeft = c.offsetLeft - n.offsetLeft - 16; scrollTo(0, 0); }
 addEventListener("hashchange", route);
-wall(); drawGive(); drawPet(); drawSponsor(); drawDonors(); drawProof(); drawAttack(); drawEmbed(); drawPlan(); route();
+
+/* Language. Everything typed stays; the sample donor list changes only if nobody has edited it. */
+function setLang(l) {
+  const old = $("d-csv").value; lang = l; document.documentElement.lang = l; page(); document.title = L`Kawan match fund`;
+  if (!old || HEADS.some(h => old === h + PEOPLE)) $("d-csv").value = HEADS[l === "ms" ? 1 : 0] + PEOPLE;
+  $("lang").textContent = l === "ms" ? "English" : "Bahasa Melayu"; $("lang").lang = l === "ms" ? "en" : "ms"; $("samplePage").href = "listing.html?lang=" + l;
+  ["s-done", "st-out", "e-done"].forEach(i => $(i).textContent = "");
+  drawGive(); drawPet(); drawSponsor(); drawDonors(); drawProof(); drawAttack(); drawEmbed(); drawPlan(); route();
+}
+$("lang").addEventListener("click", () => { const l = lang === "ms" ? "en" : "ms"; KawanText.remember(l); setLang(l); });
+wall(); setLang(lang);
 }

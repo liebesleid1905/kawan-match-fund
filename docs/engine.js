@@ -89,18 +89,18 @@
     return { total: P.pet_x.length + P.donor_x.length, bad, max };
   }
   /* CSV with a header row. Accepts comma, semicolon or tab, any column order. */
-  function parseDonors(text) {
+  function parseDonors(text, rowWord = "Row") {
     const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()); if (lines.length < 2) return { rows: [], errors: ["Paste a header row and at least one donor."] };
     const sep = [",", ";", "\t"].sort((a, b) => lines[0].split(b).length - lines[0].split(a).length)[0];
     const cells = l => { const o = []; let c = "", q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === sep && !q) { o.push(c.trim()); c = ""; } else c += ch; } o.push(c.trim()); return o; };
     const head = cells(lines[0]).map(h => h.toLowerCase()), find = re => head.findIndex(h => re.test(h));
-    const ix = { name: find(/name|donor|id/), recency: find(/month|recen/), gifts: find(/number|count|gifts|times|freq/), years: find(/year/), top_gift: find(/largest|highest|top|max|biggest|amount/) };
+    const ix = { name: find(/name|nama|donor|penderma|id/), recency: find(/month|recen|bulan/), gifts: find(/number|count|gifts|times|freq|bilangan|kali|kekerapan/), years: find(/year|tahun/), top_gift: find(/largest|highest|top|max|biggest|amount|terbesar|tertinggi|amaun/) };
     const names = { name: "name", recency: "months since last gift", gifts: "number of gifts", years: "years giving", top_gift: "largest gift" };
     const miss = Object.keys(ix).filter(k => ix[k] < 0); if (miss.length) return { rows: [], errors: ["Missing column: " + miss.map(k => names[k]).join(", ") + "."] };
     const rows = [], errors = [];
     lines.slice(1).forEach((l, i) => {
       const c = cells(l), num = k => { const v = (c[ix[k]] ?? "").replace(/rm|\s|,/gi, ""); return v === "" ? NaN : Number(v); };
-      const r = { name: c[ix.name] || "Row " + (i + 2), recency: num("recency"), gifts: num("gifts"), years: num("years"), top_gift: num("top_gift") };
+      const r = { name: c[ix.name] || rowWord + " " + (i + 2), recency: num("recency"), gifts: num("gifts"), years: num("years"), top_gift: num("top_gift") };
       const wrong = ["recency", "gifts", "years", "top_gift"].filter(k => !Number.isFinite(r[k]) || r[k] < 0);
       if (wrong.length) errors.push(`Row ${i + 2} skipped: check ${wrong.map(k => names[k]).join(", ")}.`); else rows.push(r);
     });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kawan match fund</title>
-<meta name="claude:search" content="A demo fundraising site for rescue cats and dogs, where a sponsor's pool matches each small gift. Visitors give to an animal, rescuers build a campaign with a predicted wait and care goal, sponsors plan a pool, and rescues rank their donor list. Adoption sites can copy an embeddable widget and plan an A/B test of the match. Yellow and plum pages with drawn animals. Also: matching gift tool, pet crowdfunding, donation matching.">
+<meta name="claude:search" content="A demo fundraising site for rescue cats and dogs, where a sponsor's pool matches each small gift. Visitors give to an animal, rescuers build a campaign with a predicted wait and care goal, sponsors plan a pool, and rescues rank their donor list. Adoption sites can copy an embeddable widget and plan an A/B test of the match. In English and Malay (Bahasa Melayu). Yellow and plum pages with drawn animals. Also: matching gift tool, pet crowdfunding, donation matching.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -15,6 +15,7 @@
   <nav class="scroll" aria-label="Main">
     <a href="#give">Give</a><a href="#campaign">Start a campaign</a><a href="#sponsor">Sponsor a pool</a><a href="#donors">Whom to ask</a><a href="#embed">Add to your site</a><a href="#proof">Does it work?</a>
   </nav>
+  <button type="button" id="lang" lang="ms">Bahasa Melayu</button>
 </header>
 <main>
 
@@ -130,7 +131,7 @@
         <span class="lbl">Code to paste</span>
         <pre id="e-code" tabindex="0"></pre>
         <button type="button" id="e-copy">Copy the code</button> <span id="e-done" role="status"></span>
-        <p class="note"><a href="listing.html">See it on a sample listing page</a>, which has its own design and only that code added.</p>
+        <p class="note"><a id="samplePage" href="listing.html">See it on a sample listing page</a>, which has its own design and only that code added.</p>
       </form>
       <aside><div class="row" role="group" aria-label="Version shown" id="e-ver"><button type="button" data-v="match" aria-pressed="true">With match</button><button type="button" data-v="plain" aria-pressed="false">Without match</button></div><div id="e-widget"></div></aside>
     </div>
@@ -201,6 +202,6 @@
 <footer class="band"><p>Kawan is a hackathon prototype for the PetFinder.my AI Fur Good challenge. It is not run by PetFinder.my and never contacts its website.</p></footer>
 
 <dialog id="gift" aria-labelledby="g-title"><form method="dialog" id="giftForm"></form></dialog>
-<script src="data.js"></script><script src="engine.js"></script><script src="animals.js"></script><script src="widget.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="engine.js"></script><script src="i18n.js"></script><script src="animals.js"></script><script src="widget.js"></script><script src="app.js"></script>
 </body>
 </html>

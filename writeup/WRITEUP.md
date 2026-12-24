@@ -22,7 +22,7 @@ Kawan ("friend" in Malay) answers each one with a tested model or a real experim
 
 **Simulated in the demo:** payments, the sponsor, invoices, and all animals and rescuers. **Real:** the models, care goals, match rules and fee calculations, which run on whatever you type.
 
-**For PetFinder.my, it is one script and one tag.** The embeddable widget adds matched giving to any listing, using facts the listing already holds. It sits apart from the host page's styles, sends no data anywhere, and is shown working on a sample listing page.
+**For PetFinder.my, it is one script and one tag.** The embeddable widget adds matched giving to any listing, using facts the listing already holds. It sits apart from the host page's styles, sends no data anywhere, and is shown working on a sample listing page. The site and widget run in English and Malay.
 
 ## Decision 1: which animals, and how much
 
