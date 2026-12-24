@@ -1,1 +1,29 @@
-# kawan-match-fund
+# Kawan: a match fund for rescue animals
+
+Prototype for the Kaggle [PetFinder.my - AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good) hackathon. A sponsor's pool doubles small public gifts to the rescue animals likely to wait longest for a home. All models run in the browser.
+
+| Folder | What is in it |
+|---|---|
+| `docs/` | The site: plain HTML, CSS and JavaScript, no build step. Open `docs/index.html` or serve it with GitHub Pages. |
+| `notebook/` | `kawan-match-fund.ipynb` (executed), its script source, `results.json` (every number quoted) and `kawan_models.json` |
+| `tests/` | Engine tests and browser tests |
+| `writeup/` | The Kaggle writeup and submission steps |
+| `media/` | Cover, screenshots, demo video and captions |
+
+Rebuild the site's data after rerunning the notebook:
+
+```bash
+python3 build_data.py
+```
+
+Run the tests:
+
+```bash
+node --test tests/engine.test.js && node tests/site.e2e.js
+```
+
+**Data.** PetFinder.my Adoption Prediction listings (not included; the notebook reads them from the Kaggle competition input) and the Karlan & List (2007) matching-gift experiment. The site holds only model trees, summary results and made-up test cases. It never contacts PetFinder.my.
+
+**Simulated:** payments, sponsors, invoices, animals and rescuers. The demo video's narration is a synthetic voice (Kokoro, Apache 2.0).
+
+Code: MIT. Text and media: CC BY 4.0. Not run or endorsed by PetFinder.my.

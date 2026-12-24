@@ -1,0 +1,117 @@
+# Kawan: a match fund where the data decides who, how much, and whom to ask
+
+**Subtitle:** A sponsor's pool doubles small gifts to the rescue animals likely to wait longest. Every model runs in the browser.
+
+**Live demo:** [LIVE_DEMO_URL] · **Code:** [GITHUB_URL] · **Video:** [YOUTUBE_URL] · **Notebook:** attached
+
+## The problem
+
+A "Donate" button gives people no reason to act today, and it leaves the rescuer guessing how much to ask for. Matching gifts are a proven nudge: *give RM10 now and a sponsor makes it RM20*. But running a match fund takes three decisions that a volunteer rescuer has no time or data to make:
+
+1. **Which animals** should the pool cover, and up to how much?
+2. **What match** should the sponsor offer?
+3. **Whom** should a rescue ask first?
+
+Kawan ("friend" in Malay) answers each one with a tested model or a real experiment.
+
+## Who pays, and how the money moves
+
+- **Sponsors** (vet clinics, pet-food brands) fund a pool. In return their name sits beside every matched gift, and their money goes only to invoiced care.
+- **The public** gives RM5 to RM50 to one animal. Each gift is matched 1:1 until the pool, the donor's RM50 monthly match limit or the animal's care goal runs out.
+- **The rescuer** receives public gifts through the payment gateway. The matched half is *reserved*, then paid **to a vet or feed supplier against an invoice**, never in cash. If an animal is adopted early or no invoice arrives, the match returns to the pool.
+
+**Simulated in the demo:** payments, the sponsor, invoices, and all animals and rescuers. **Real:** the models, care goals, match rules and fee calculations, which run on whatever you type.
+
+PetFinder.my could run Kawan as a panel beside a listing. It is static files with no server, and the listing form already holds the fields the model needs.
+
+## Decision 1: which animals, and how much
+
+`AdoptionSpeed` is usually treated as a class label. It is really an interval-censored waiting time, so I fitted a **discrete-time survival model** (LightGBM hazard) to the 14,993 PetFinder.my listings. It returns a full waiting curve. The area under the curve is the expected days of care, and days × daily cost + vaccination and neutering gives the **care goal**.
+
+Validation used five folds **grouped by rescuer** (5,595 of them), so every test rescuer is new to the model.
+
+| Model | AUC, waiting >100 days | Funded animals that really waited >100 days* |
+|---|---|---|
+| Random | 0.500 | 28% |
+| Oldest first | 0.643 | 40% |
+| Logistic hazard | 0.684 | 50% |
+| **Boosted hazard (used)** | **0.742** (95% CI 0.729–0.756) | **55%** |
+
+*\*When the pool covers one animal in five. The gain over "oldest first" is 12 to 17 points (95% CI, resampling whole rescuers).*
+
+Predicted and observed waits differ by at most 2.5 points in any tenth of the data. Keeping the form short, with no colours, exact breed or state, costs 0.011 AUC, which I accepted.
+
+**Where it fails.** It is weakest on listings with no photo (AUC 0.64), and 10% of funded animals were adopted within a week. That is why money is released as invoices arrive, not up front.
+
+## Decision 2: what match to offer
+
+I did not want to guess at donor behaviour, so I reanalysed a randomised field experiment: Karlan & List (2007), in which 50,083 past donors received letters offering no match, 1:1, 2:1 or 3:1.
+
+| Offer | Share who gave |
+|---|---|
+| No match | 1.79% |
+| 1:1 | 2.08% |
+| 2:1 | 2.26% |
+| 3:1 | 2.27% |
+
+Any match raised the response rate by 23% (p = 0.001). Revenue per letter rose 19%, though that interval just touches zero (p = 0.055). The gap between 3:1 and 1:1 could easily be chance (p = 0.31), yet 3:1 empties the pool three times as fast. **So Kawan fixes the match at 1:1.**
+
+Two results I report because they are inconvenient:
+
+- **Targeting the match failed.** An uplift model could not find donors who respond more to matching (the interval spans zero), so everyone gets the same offer.
+- **Most matched gifts would have come anyway.** Per RM1 of pool at 1:1, I estimate RM0.13 of *extra* public giving (95% interval −0.12 to 0.32). The sponsor's own ringgit is the main new money, and the sponsor page says so.
+
+## Decision 3: whom to ask first
+
+A rescue pastes its supporter list and gets it back ranked. The model uses four columns any spreadsheet has: months since last gift, number of gifts, years giving, and largest gift as a percentile within the list, so currency drops out.
+
+| Ranking | Gifts found in the top 20% |
+|---|---|
+| Classic RFM score | 37% |
+| Most recent first | 41% |
+| Logistic regression | 47% |
+| **Boosted model (used)** | **60%** (95% CI 58–63%) |
+
+The largest-gift column was strong enough to make me suspect leakage. It is clean: 12% of gifts exceed it, which could not happen if it included the new gift. AUC holds at 0.77 on US states left out of training and falls to 0.72 on lapsed donors alone. The list never leaves the device.
+
+## Stopping abuse
+
+A match pool invites one obvious fraud: list a fake animal, donate to it yourself and collect the match. I found no public data on this, so I wrote a deliberately harsh **synthetic** attack, in which ten fake rescuers with eight bank accounts each go after a RM5,000 pool.
+
+| Rules in force | Pool reserved by fakes |
+|---|---|
+| None | 66% |
+| + RM50 per person a month | 57% |
+| + stop at the care goal | 49% |
+| + block own listings, hold repeat devices | 47% |
+| + RM100 limit until a first invoice clears | **20%** |
+
+My first three rules were not enough, and the test is what showed it. The last rule does most of the work, and what remains is reserved, not paid: no invoice, no money. A colluding supplier is still a risk, so new suppliers need a human check. Judges can run this attack on the "Does it work?" page.
+
+## Cost against funds raised
+
+Both models total under 200 KB of JSON and run on the visitor's device. **Inference costs nothing, and hosting is static.**
+
+| Per 1,000 monthly users | Low | Middle | High |
+|---|---|---|---|
+| Public gifts | RM104 | RM215 | RM424 |
+| Sponsor match | RM77 | RM163 | RM330 |
+| Payment fees | RM3 | RM5 | RM8 |
+| Hosting, domain, small payment ledger | RM6 | RM11 | RM19 |
+| **Left for animals** | **RM167** | **RM363** | **RM733** |
+
+These are planning ranges (10th, 50th and 90th percentile of a simulation), not forecasts. The share of users who give is capped at the 1.6% that M+R Benchmarks 2026 reports for non-profit websites, and centres on about half that. Gift sizes (RM10–60) are my assumption. In the middle case, running costs are about 3% of funds raised.
+
+A flat RM1.25 FPX fee eats 25% of an RM5 gift, so the checkout points small gifts to DuitNow QR. Default care costs (RM4 a day for a dog, RM2 for a cat) sit in the range of Malaysian shelter budgets reported in the press, and rescuers can change them.
+
+## Limits, and what comes next
+
+- **The giving data is American, by post, from 2005.** The first job after launch is to rerun the experiment: show the match to a random half of PetFinder.my visitors and compare.
+- **The wait model does not see medical urgency.** It sets an order and a cap, and the rescuer decides. An animal's odds are never shown to donors.
+- **Listing tips are patterns, not promises.** Longer stories go with shorter waits, which does not prove they cause them.
+
+## Check it yourself
+
+The notebook runs end to end in under a minute. "Run the self-test" on the site puts 80 made-up cases through the browser models and compares them with the notebook's answers, and all 80 match. No request is ever made to PetFinder.my.
+
+**Sources:** PetFinder.my Adoption Prediction (Kaggle, 2019) · Karlan & List, *American Economic Review* 97(5), 2007 · M+R Benchmarks 2026. **Licence:** code MIT, text CC BY 4.0.

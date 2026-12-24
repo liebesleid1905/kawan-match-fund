@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kawan match fund</title>
+<meta name="claude:search" content="A demo fundraising site for rescue cats and dogs, where a sponsor's pool matches each small gift. Visitors give to an animal, rescuers build a campaign with a predicted wait and care goal, sponsors plan a pool, and rescues rank their donor list. Yellow and plum pages with drawn animals. Also: matching gift tool, pet crowdfunding, donation matching.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#give"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C8 27 3 20 6 12c2-6 10-7 14 0 4-7 12-6 14 0 3 8-2 15-14 23z" fill="var(--red)"/><path d="M11 12l1-8 6 5M29 12l-1-8-6 5" fill="var(--red)"/><circle cx="15" cy="17" r="2" fill="#fff"/><circle cx="25" cy="17" r="2" fill="#fff"/><path d="M18 22h4l-2 2z" fill="#fff"/></svg>Kawan</a>
+  <nav class="scroll" aria-label="Main">
+    <a href="#give">Give</a><a href="#campaign">Start a campaign</a><a href="#sponsor">Sponsor a pool</a><a href="#donors">Whom to ask</a><a href="#proof">Does it work?</a>
+  </nav>
+</header>
+<main>
+
+<section id="v-give">
+  <div class="band hero">
+    <div class="heroText">
+      <h1>Give RM10 and the pool makes it RM20</h1>
+      <p>A sponsor doubles small gifts to rescue animals until the pool runs dry. Animals likely to wait longest for a home come first.</p>
+      <div class="pool" id="pool"></div>
+    </div>
+    <div id="wall" aria-hidden="true"></div>
+  </div>
+  <div class="band">
+    <h2>Who needs a friend today</h2>
+    <div class="row filters" role="group" aria-label="Filter animals">
+      <button data-f="all" aria-pressed="true">All animals</button><button data-f="dog" aria-pressed="false">Dogs</button><button data-f="cat" aria-pressed="false">Cats</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="note">Demo: the animals, rescuers and sponsor are made up, and payments are simulated. No money moves. <button class="link" id="reset">Reset the demo</button></p>
+  </div>
+</section>
+
+<section id="v-campaign" hidden>
+  <div class="band">
+    <h1>Start a campaign</h1>
+    <p class="lead">Describe the animal. The page works out how long it may wait for a home and what that wait will cost.</p>
+    <div class="split">
+      <form id="petForm" autocomplete="off">
+        <fieldset><legend>The animal</legend>
+          <label>Name<input id="f-name" maxlength="24" value="Kopi"></label>
+          <label>Type<select id="f-cat"><option value="0">Dog</option><option value="1">Cat</option></select></label>
+          <label>Age in months<input id="f-age" type="number" min="0" max="240" value="14" inputmode="numeric"></label>
+          <label>Sex<select id="f-gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed group</option></select></label>
+          <label>Breed<select id="f-breed_group"><option value="0">Mixed breed</option><option value="1">Domestic cat</option><option value="2">Named breed</option></select></label>
+          <label>Adult size<select id="f-size"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></label>
+          <label>Fur<select id="f-fur"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></label>
+          <label>Animals in this listing<input id="f-quantity" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+        </fieldset>
+        <fieldset><legend>Health</legend>
+          <label>Vaccinated<select id="f-vaccinated"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+          <label>Dewormed<select id="f-dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></label>
+          <label>Neutered<select id="f-sterilized"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+          <label>Condition<select id="f-health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></label>
+        </fieldset>
+        <fieldset><legend>The listing</legend>
+          <label>Photos<input id="f-photos" type="number" min="0" max="30" value="2" inputmode="numeric"></label>
+          <label>Adoption fee, RM<input id="f-fee" type="number" min="0" max="1000" value="0" inputmode="numeric"></label>
+          <label class="check"><input id="f-video" type="checkbox">Has a video</label>
+          <label class="wide">Story<textarea id="f-story" rows="4" maxlength="3000">Kopi was found behind a kopitiam in Ipoh. He is gentle with children and walks well on a lead.</textarea></label>
+          <label class="wide">Photo (stays on this device)<input id="f-photo" type="file" accept="image/*"></label>
+        </fieldset>
+        <fieldset><legend>Your costs</legend>
+          <label>Care per day, RM<input id="f-perday" type="number" min="0" max="200" step="0.5" value="4" inputmode="decimal"></label>
+          <label>Vaccination, RM<input id="f-vaccine" type="number" min="0" max="2000" value="70" inputmode="numeric"></label>
+          <label>Neutering, RM<input id="f-neuter" type="number" min="0" max="3000" value="290" inputmode="numeric"></label>
+        </fieldset>
+      </form>
+      <aside id="petOut" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section id="v-sponsor" hidden>
+  <div class="band">
+    <h1>Sponsor a match pool</h1>
+    <p class="lead">Your money doubles public gifts. It pays vets and feed suppliers against invoices, and unused money comes back to the pool.</p>
+    <div class="split">
+      <form id="spForm" autocomplete="off">
+        <fieldset><legend>Your pool</legend>
+          <label class="wide">Business name<input id="s-name" maxlength="40" value="Klinik Haiwan Melur"></label>
+          <label class="wide">Pool: <output id="s-out"></output><input id="s-pool" type="range" min="200" max="10000" step="100" value="1500"></label>
+          <div class="wide"><span class="lbl">Match offered</span><div class="row" role="group" aria-label="Match ratio" id="s-ratio"><button type="button" data-r="1" aria-pressed="true">1:1</button><button type="button" data-r="2" aria-pressed="false">2:1</button><button type="button" data-r="3" aria-pressed="false">3:1</button></div></div>
+        </fieldset>
+        <div id="s-verdict" aria-live="polite"></div>
+        <button type="submit" class="go">Add this pool to the demo</button>
+        <p id="s-done" role="status"></p>
+      </form>
+      <aside id="spOut"></aside>
+    </div>
+  </div>
+</section>
+
+<section id="v-donors" hidden>
+  <div class="band">
+    <h1>Whom to ask first</h1>
+    <p class="lead">Paste your past supporters. The list is ranked on this device and is never uploaded.</p>
+    <div class="split">
+      <form id="dnForm" autocomplete="off">
+        <label class="wide">Donor list (CSV, any column order)<textarea id="d-csv" rows="13" spellcheck="false"></textarea></label>
+        <label class="wide">Or choose a CSV file<input id="d-file" type="file" accept=".csv,text/csv,text/plain"></label>
+        <div id="d-err" role="alert"></div>
+      </form>
+      <aside id="dnOut" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section id="v-proof" hidden>
+  <div class="band">
+    <h1>Does it work?</h1>
+    <p class="lead">Every number here comes from the public notebook. Each model was tested on data it had not seen.</p>
+    <div class="proof" id="proof"></div>
+  </div>
+  <div class="band tint">
+    <h2>Try to cheat the pool</h2>
+    <p class="lead">Fake rescuers donate to their own fake animals to collect the match. This attack is synthetic. Switch rules off to see what each one does.</p>
+    <div class="split">
+      <form id="atForm">
+        <label class="wide">Fake rescuers: <output id="a-fo"></output><input id="a-fakes" type="range" min="0" max="30" value="10"></label>
+        <label class="wide">Bank accounts each: <output id="a-ao"></output><input id="a-acc" type="range" min="1" max="20" value="8"></label>
+        <label class="check wide"><input type="checkbox" id="a-payer" checked>RM50 matched per person a month</label>
+        <label class="check wide"><input type="checkbox" id="a-goal" checked>Match stops at the care goal</label>
+        <label class="check wide"><input type="checkbox" id="a-link" checked>Block own listings, hold repeat devices</label>
+        <label class="check wide"><input type="checkbox" id="a-fresh" checked>RM100 limit until a first invoice clears</label>
+      </form>
+      <aside id="atOut" aria-live="polite"></aside>
+    </div>
+  </div>
+  <div class="band">
+    <h2>What it costs to run</h2>
+    <div class="scroll"><table id="econ"></table></div>
+    <p class="note">Planning ranges per 1,000 monthly users, not forecasts. All models run on the visitor's device, so there is no inference bill.</p>
+    <h2>Check the models yourself</h2>
+    <p>This runs 80 made-up cases through the browser models and compares them with the notebook's answers.</p>
+    <button id="selftest" class="go">Run the self-test</button> <span id="st-out" role="status"></span>
+    <h2>What we do not claim</h2>
+    <ul class="limits">
+      <li>The wait model does not know about medical urgency. It sets an order and a cap, and the rescuer decides.</li>
+      <li>The match and donor evidence comes from US donors answering paper mail in 2005. The first job after launch is to repeat the experiment in Malaysia.</li>
+      <li>Most matched gifts would probably have come without a match. The sponsor's own money is the main new money.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="band"><p>Kawan is a hackathon prototype for the PetFinder.my AI Fur Good challenge. It is not run by PetFinder.my and never contacts its website.</p></footer>
+
+<dialog id="gift" aria-labelledby="g-title"><form method="dialog" id="giftForm"></form></dialog>
+<script src="data.js"></script><script src="engine.js"></script><script src="animals.js"></script><script src="app.js"></script>
+</body>
+</html>
