@@ -389,7 +389,48 @@ pd.DataFrame(econ, index=["10th pct", "median", "90th pct"]).T
 # A flat RM1.25 fee takes 25% of an RM5 gift, so the checkout suggests DuitNow QR for small gifts.
 
 # %% [markdown]
-# ## 6. Export the models for the browser
+# ## 6. Repeating the experiment after launch
+#
+# The match evidence is American and old, so the product carries its own trial. Each visitor is assigned at random, and stays assigned, to a version **with** the match or **without** it. The site plans the trial and reads the result with the functions below.
+#
+# Three habits ruin trials like this, so the site guards against each: too few visitors, stopping as soon as the result looks good, and a broken split.
+
+# %%
+from scipy.stats import norm, chi2
+def visitors_needed(base, lift, k=1.0, alpha=.05, power=.8):
+    """Visitors without the match (n0) and with it (k*n0) needed to detect a relative lift."""
+    p0, p1 = base, base*(1+lift); z = norm.ppf(1-alpha/2) + norm.ppf(power)
+    n0 = z**2 * (p0*(1-p0) + p1*(1-p1)/k) / (p1-p0)**2
+    return int(np.ceil(n0)), int(np.ceil(k*n0))
+def read_trial(n0, g0, n1, g1, k=1.0):
+    p0, p1 = g0/n0, g1/n1; se = np.sqrt(p0*(1-p0)/n0 + p1*(1-p1)/n1); d = p1-p0; e1 = (n0+n1)*k/(1+k); e0 = n0+n1-e1
+    return dict(rate0=p0, rate1=p1, diff=d, lo=d-1.96*se, hi=d+1.96*se, p=2*norm.sf(abs(d/se)) if se > 0 else 1.0,
+                split_p=chi2.sf((n0-e0)**2/e0 + (n1-e1)**2/e1, 1))
+
+# Replay the 2005 trial through the same reader: two in three donors saw a match
+kl = read_trial(int((r == 0).sum()), int(gave[r == 0].sum()), int((r > 0).sum()), int(gave[r > 0].sum()), k=2.0)
+R["trial_replay"] = {k: float(v) for k, v in kl.items()}
+plan = {f"{b:.1%} give, lift {l:.0%}": sum(visitors_needed(b, l)) for b in (.005, .007, .016) for l in (.15, .25, .40)}
+R["trial_plan"] = plan; print("2005 trial read again:", {k: round(float(v), 4) for k, v in kl.items()})
+pd.Series(plan, name="visitors needed in total")
+
+# %%
+r3 = np.random.default_rng(11); base, looks, sims = .007, 20, 4000
+n_arm = visitors_needed(base, .25)[0]; step = n_arm // looks
+def run(lift):
+    a = np.cumsum(r3.binomial(step, base, (sims, looks)), 1); b = np.cumsum(r3.binomial(step, base*(1+lift), (sims, looks)), 1); n = step*np.arange(1, looks+1)
+    pa, pb = a/n, b/n; se = np.sqrt((pa*(1-pa)+pb*(1-pb))/n); z = np.divide(np.abs(pb-pa), se, out=np.zeros_like(se), where=se > 0) > 1.96
+    return z[:, -1].mean(), z.any(1).mean()
+fa, fa_peek = run(0.); pw, _ = run(.25)
+R["trial_sim"] = dict(visitors_per_version=n_arm, false_alarm_planned=round(float(fa), 3), false_alarm_peeking=round(float(fa_peek), 3), power=round(float(pw), 3)); R["trial_sim"]
+
+# %% [markdown]
+# With no real effect, reading the result once, at the planned size, gives a false alarm about 5% of the time. Checking 20 times and stopping at the first "significant" result raises that several-fold. So the site shows no verdict until the planned number of visitors is reached.
+#
+# The planned size is large, because few visitors give. That is a real constraint: only a site with PetFinder.my's reach could run this trial in months rather than years.
+
+# %% [markdown]
+# ## 7. Export the models for the browser
 #
 # Both models are refitted on all data and written as plain JSON trees. The site has a small interpreter for them, so there is no server and no inference bill. Parity cases go along, and the site's self-test must reproduce them.
 
@@ -425,7 +466,7 @@ print("kawan_models.json:", round(os.path.getsize(f"{OUT}/kawan_models.json")/10
 # ## What this does and does not show
 #
 # - The wait model ranks better than simple rules on rescuers it has never seen, and its probabilities are well calibrated. It does not know about medical urgency.
-# - The case for 1:1 comes from a real randomised experiment, but on US donors, by post, in 2005. The first thing to do after launch is to repeat it: show the match to a random half of visitors and compare.
+# - The case for 1:1 comes from a real randomised experiment, but on US donors, by post, in 2005. Section 6 is the plan for repeating it on Malaysian visitors.
 # - The donor ranking beats recency and RFM in that same population. It has not been tested on Malaysian donors.
 # - The fraud test is synthetic and the economics are ranges built on stated assumptions.
 #

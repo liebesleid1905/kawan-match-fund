@@ -4,7 +4,7 @@ Prototype for the Kaggle [PetFinder.my - AI Fur Good](https://www.kaggle.com/com
 
 | Folder | What is in it |
 |---|---|
-| `docs/` | The site: plain HTML, CSS and JavaScript, no build step. Open `docs/index.html` or serve it with GitHub Pages. |
+| `docs/` | The site: plain HTML, CSS and JavaScript, no build step. `widget.js` is the one-tag embed and `listing.html` shows it on a sample page. Open `docs/index.html` or serve it with GitHub Pages. |
 | `notebook/` | `kawan-match-fund.ipynb` (executed), its script source, `results.json` (every number quoted) and `kawan_models.json` |
 | `tests/` | Engine tests and browser tests |
 | `writeup/` | The Kaggle writeup and submission steps |

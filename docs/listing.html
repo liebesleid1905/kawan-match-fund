@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample pet listing</title>
+<meta name="claude:search" content="A made-up pet adoption listing page that shows the Kawan giving widget added with one script tag. Plain blue and white page with a drawn dog, a facts table and a yellow giving box.">
+<style>
+/* This page stands in for somebody else's website. It has its own look on purpose, and loads nothing from Kawan except the widget and the drawing. */
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 Georgia,serif;color:#1c2a3a;background:#fff}header{background:#1f4e79;color:#fff;padding:14px max(4vw,16px);font:700 20px Arial,sans-serif}
+main{max-width:1060px;margin:auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px}h1{margin:0 0 4px;font:700 32px Arial,sans-serif}.pic{background:#dbe8f4;border-radius:6px;display:grid;place-items:end center;height:300px;margin:14px 0}.pic svg{height:285px;display:block}
+table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #d6dee6;padding:7px 0}td:first-child{color:#5a6b7c;width:45%}aside{align-self:start}a{color:#1f4e79}.n{color:#5a6b7c;font-size:14px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>Sample adoption site</header>
+<main>
+<article>
+  <h1>Bruno</h1><div>Mixed breed dog, 8 years, Petaling Jaya</div>
+  <div class="pic" id="pic"></div>
+  <p>Bruno still brings you his bowl. He lost his home when his owner moved, and he would like a quiet one with a garden.</p>
+  <table><tr><td>Size</td><td>Large</td></tr><tr><td>Vaccinated</td><td>Yes</td></tr><tr><td>Neutered</td><td>No</td></tr><tr><td>Adoption fee</td><td>Free</td></tr></table>
+  <p class="n">This page is made up. It shows how an adoption site could add Kawan with one script and one tag. <a href="index.html#embed">Back to Kawan</a></p>
+</article>
+<aside>
+  <!-- The whole integration is the next element and the widget.js line below. -->
+  <div data-kawan data-name="Bruno" data-type="dog" data-age="96" data-size="large" data-vaccinated="yes" data-dewormed="yes" data-neutered="no" data-photos="1" data-story="118" data-raised="60" data-sponsor="Klinik Haiwan Seri Murni" data-pool="1340" data-trial="on"></div>
+</aside>
+</main>
+<script src="widget.js"></script>
+<script src="animals.js"></script><script>document.getElementById("pic").innerHTML = animalSvg({ c: "#8a5a3c", dark: "#5f3a25", c2: "#e9d3bd", ear: "flop", mark: "brows" }, "Drawing of Bruno");</script>
+</body>
+</html>

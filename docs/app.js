@@ -166,9 +166,35 @@ function drawAttack() {
 $("atForm").addEventListener("input", drawAttack); $("atForm").addEventListener("submit", e => e.preventDefault());
 $("selftest").addEventListener("click", () => { const t = performance.now(), p = K.parity(); $("st-out").textContent = p.bad.length ? `${p.bad.length} of ${p.total} cases differ.` : `All ${p.total} cases match the notebook, in ${Math.max(1, Math.round(performance.now() - t))} ms.`; });
 
+/* Add to your site */
+let ver = "match", trialK = 1;
+const listing = () => ({ name: $("e-name").value.trim() || "Arang", type: $("e-type").value, age: $("e-age").value, photos: $("e-photos").value, vaccinated: $("e-vaccinated").value, neutered: $("e-neutered").value, sponsor: $("e-sponsor").value.trim(), pool: 1340 });
+const snippet = () => { const l = listing(); return `<div data-kawan data-trial="on"${Object.entries(l).filter(([, v]) => v !== "").map(([k, v]) => `\n  data-${k}="${esc(v)}"`).join("")}></div>\n<script src="https://liebesleid1905.github.io/kawan-match-fund/widget.js"><\/script>`; };
+function drawEmbed() { $("e-code").textContent = snippet(); KawanWidget.mount($("e-widget"), listing(), { arm: ver }); }
+$("emForm").addEventListener("input", drawEmbed); $("emForm").addEventListener("submit", e => e.preventDefault());
+$("e-ver").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ver = b.dataset.v; $("e-ver").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawEmbed(); });
+$("e-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(snippet()); $("e-done").textContent = "Copied."; } catch (x) { $("e-done").textContent = "Copying is blocked here. Select the code above."; } });
+const count = v => Math.round(v).toLocaleString("en-MY"), planned = () => { const b = num("p-base", .05, 50, .7) / 100, l = num("p-lift", 5, 300, 25) / 100; if (b * (1 + l) >= 1) return null; const [a, c] = K.visitorsNeeded(b, l, trialK); return a + c; };
+function drawPlan() {
+  const n = planned(), m = n && n / num("p-month", 1, 1e8, 20000);
+  $("p-out").innerHTML = n ? `<b class="big">${count(n)}</b><p>visitors in total, or about ${m < 1.5 ? "one month or less" : m > 120 ? "more than ten years" : `${Math.max(2, Math.round(m))} months`} at your traffic.</p>${m > 12 ? "<p>That is long. Run it across many listings, or look for a larger rise.</p>" : ""}<p class="note">With this many, a real rise of that size is found 80% of the time. When there is no real rise, the test still claims one about ${pct(R.trial_sim.false_alarm_planned)} of the time. Checking 20 times and stopping early raises that to ${pct(R.trial_sim.false_alarm_peeking)}.</p>` : '<p class="err">Those two numbers together pass 100%. Lower one of them.</p>';
+  drawRead();
+}
+function drawRead() {
+  const v = ["r-n0", "r-g0", "r-n1", "r-g1"].map(i => $(i).value.trim() === "" ? NaN : Number($(i).value)), t = K.verdict(...v, planned() || Infinity, trialK), pp = x => (100 * x).toFixed(2);
+  const head = { invalid: "Check the four numbers", split: "The split looks broken", early: `Keep going: ${count(t.seen)} of ${count(t.planned)} visitors`, works: "The match brings more givers", hurts: "The match brings fewer givers", unclear: "No clear difference" }[t.state];
+  const text = { invalid: "Use whole numbers, with no more givers than visitors.", split: "One version got far more visitors than planned. Fix the cause before reading anything into the result.", early: "No verdict yet. Stopping early because a result looks good is how false wins happen.", works: "Keep it at 1:1 for everyone.", hurts: "Turn the match off and ask why.", unclear: "The true effect may be small or zero. Do not pay for a bigger match on this evidence." }[t.state];
+  $("r-out").innerHTML = `<h3>${head}</h3><p>${text}</p>${["works", "hurts", "unclear"].includes(t.state) ? `<p>${pp(t.rate0)}% gave without the match and ${pp(t.rate1)}% with it. The gap is ${pp(t.diff)} points, and plausibly between ${pp(t.lo)} and ${pp(t.hi)} (p = ${t.p < .001 ? "under 0.001" : t.p.toFixed(3)}).</p>` : ""}`;
+}
+$("plForm").addEventListener("input", drawPlan); $("plForm").addEventListener("submit", e => e.preventDefault());
+$("rdForm").addEventListener("input", () => { trialK = 1; drawPlan(); }); $("rdForm").addEventListener("submit", e => e.preventDefault());
+const preset = (id, k, base, lift, vals) => $(id).addEventListener("click", () => { trialK = k; $("p-base").value = base; $("p-lift").value = lift; ["r-n0", "r-g0", "r-n1", "r-g1"].forEach((i, j) => $(i).value = vals[j]); drawPlan(); });
+preset("r-early", 1, .7, 25, [21000, 146, 21100, 190]); preset("r-done", 1, .7, 25, [40400, 285, 40300, 361]);
+{ const a = R.arms, n1 = a[1].letters + a[2].letters + a[3].letters; preset("r-us", 2, 1.8, 25, [a[0].letters, Math.round(a[0].letters * R.trial_replay.rate0), n1, Math.round(n1 * R.trial_replay.rate1)]); }
+
 /* Views */
-const VIEWS = ["give", "campaign", "sponsor", "donors", "proof"];
+const VIEWS = ["give", "campaign", "sponsor", "donors", "embed", "proof"];
 function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "give"; if (v === "sponsor") drawSponsor(); VIEWS.forEach(x => $("v-" + x).hidden = x !== v); document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); const c = document.querySelector("nav a[aria-current]"), n = c.parentNode; n.scrollLeft = c.offsetLeft - n.offsetLeft - 16; scrollTo(0, 0); }
 addEventListener("hashchange", route);
-wall(); drawGive(); drawPet(); drawSponsor(); drawDonors(); drawProof(); drawAttack(); route();
+wall(); drawGive(); drawPet(); drawSponsor(); drawDonors(); drawProof(); drawAttack(); drawEmbed(); drawPlan(); route();
 }
