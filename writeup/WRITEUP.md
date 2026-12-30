@@ -122,4 +122,4 @@ A flat RM1.25 FPX fee eats 25% of an RM5 gift, so the checkout points small gift
 
 The notebook runs in under a minute. "Run the self-test" on the site compares 80 made-up cases with the notebook's answers, and all 80 match. No request is ever made to PetFinder.my.
 
-**Data credits:** listings from PetFinder.my (competition data; none are republished) · Karlan & List, *AER* 97(5), 2007, Harvard Dataverse, CC0 · M+R Benchmarks 2026. **AI tools:** Claude Code helped write the code and text; Kokoro voices the video. **Licence:** code MIT, text CC BY 4.0. A contest entry, not an official PetFinder.my service.
+**Data credits:** listings from PetFinder.my (competition data; none are republished) · Karlan & List, *AER* 97(5), 2007, Harvard Dataverse, CC0 · M+R Benchmarks 2026. **AI tools:** an AI coding assistant helped write the code and text; Kokoro voices the video. **Licence:** code MIT, text CC BY 4.0. A contest entry, not an official PetFinder.my service.
