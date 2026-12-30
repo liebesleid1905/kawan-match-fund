@@ -57,7 +57,7 @@ I reanalysed a randomised field experiment, Karlan & List (2007), in which 50,08
 | Offer | Share who gave |
 |---|---|
 | No match | 1.79% |
-| 1:1 | 2.08% |
+| 1:1 | 2.07% |
 | 2:1 | 2.26% |
 | 3:1 | 2.27% |
 
