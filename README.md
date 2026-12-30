@@ -17,6 +17,8 @@ Rebuild the site's data after rerunning the notebook:
 python3 build_data.py
 ```
 
+**Which run the numbers come from.** `results.json`, `kawan_models.json`, the site, the writeup and the video use the public Kaggle run. The outputs saved inside the `.ipynb` here come from another machine. The exported models are identical, but the cross-validation folds differ slightly between machines, so wait-model scores can move by a few thousandths (AUC 0.740 on Kaggle, 0.742 here).
+
 To retrain on fresh listings, set `KAWAN_PETS` to a table with the same columns and run the notebook first.
 
 Run the tests:

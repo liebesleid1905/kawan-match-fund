@@ -29,7 +29,7 @@ Kawan ("friend" in Malay) answers each one with a tested model or a real experim
 
 Friends, a class or an office adopt one animal's care. Each week their gifts add bricks to its wall, the pool doubles them, and an invitation link brings in more friends. When the animal finds a home, the team picks another.
 
-The wait model sets how many weeks a team signs up for. On rescuers it had never seen, those plans covered 69% of care days, against 65% for one length for every animal with the same total weeks (gain 3.7 to 4.6 points). Whether teams keep giving is untested.
+The wait model sets how many weeks a team signs up for. On rescuers it had never seen, those plans covered 69% of care days, against 65% for one length for every animal with the same total weeks (gain 3.6 to 4.5 points). Whether teams keep giving is untested.
 
 ## Decision 1: which animals, and how much
 
@@ -41,14 +41,14 @@ Validation used five folds **grouped by rescuer**, so every test rescuer is new 
 |---|---|---|
 | Random | 0.500 | 28% |
 | Oldest first | 0.643 | 40% |
-| Logistic hazard | 0.684 | 50% |
-| **Boosted hazard (used)** | **0.742** (95% CI 0.729–0.756) | **55%** |
+| Logistic hazard | 0.685 | 50% |
+| **Boosted hazard (used)** | **0.740** (95% CI 0.728–0.754) | **54%** |
 
 *\*When the pool covers one animal in five. The gain over "oldest first" is 12 to 17 points (95% CI, resampling whole rescuers).*
 
-Predicted and observed waits differ by at most 2.5 points in any tenth of the data.
+Predicted and observed waits differ by at most 2.9 points in any tenth of the data.
 
-**Where it fails.** It is weakest on listings with no photo (AUC 0.64), and 10% of funded animals were adopted within a week, so money is released as invoices arrive, not up front.
+**Where it fails.** It is weakest on listings with no photo (AUC 0.63), and 10% of funded animals were adopted within a week, so money is released as invoices arrive, not up front.
 
 ## Decision 2: what match to offer
 

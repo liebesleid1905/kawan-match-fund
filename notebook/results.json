@@ -6,17 +6,17 @@
   "Average curve": {
    "auc_30d": 0.5,
    "auc_100d": 0.5,
-   "mean_brier": 0.1645
+   "mean_brier": 0.1644
   },
   "Logistic hazard": {
-   "auc_30d": 0.645,
-   "auc_100d": 0.6839,
+   "auc_30d": 0.6451,
+   "auc_100d": 0.6849,
    "mean_brier": 0.1546
   },
   "Boosted hazard (used)": {
-   "auc_30d": 0.6887,
-   "auc_100d": 0.7424,
-   "mean_brier": 0.1469
+   "auc_30d": 0.6883,
+   "auc_100d": 0.7404,
+   "mean_brier": 0.1471
   },
   "Rule: older first": {
    "auc_30d": 0.606,
@@ -30,15 +30,15 @@
   }
  },
  "auc100_ci": [
-  0.729,
-  0.756
+  0.728,
+  0.754
  ],
  "auc100_gain_vs_logit_ci": [
-  0.049,
-  0.07
+  0.046,
+  0.067
  ],
- "short_form_cost_auc100": 0.0112,
- "calibration_max_gap_100d": 0.025,
+ "short_form_cost_auc100": 0.0126,
+ "calibration_max_gap_100d": 0.029,
  "importance": {
   "fur": 0.055,
   "cat": 0.06,
@@ -66,14 +66,14 @@
    "mean_days": 56.6823
   },
   "Logistic hazard": {
-   "waited_over_30d": 0.6915,
-   "waited_over_100d": 0.4963,
-   "mean_days": 65.2987
+   "waited_over_30d": 0.6908,
+   "waited_over_100d": 0.4977,
+   "mean_days": 65.3251
   },
   "Boosted hazard (used)": {
-   "waited_over_30d": 0.7422,
-   "waited_over_100d": 0.5487,
-   "mean_days": 69.9043
+   "waited_over_30d": 0.7345,
+   "waited_over_100d": 0.543,
+   "mean_days": 69.3269
   },
   "Perfect foresight": {
    "waited_over_30d": 1.0,
@@ -83,94 +83,94 @@
  },
  "alloc_gain_vs_oldest_ci": [
   [
-   0.1185,
-   0.1214,
-   11.1174
+   0.1114,
+   0.1176,
+   10.756
   ],
   [
-   0.1658,
-   0.1744,
-   15.3774
+   0.1604,
+   0.1727,
+   15.1614
   ]
  ],
  "team_plan": {
   "mean_weeks": 7.1,
   "table": {
    "Same length for all": {
-    "care_days_covered": 0.6531,
-    "planned_days_unused": 0.3836
+    "care_days_covered": 0.6537,
+    "planned_days_unused": 0.3838
    },
    "One length for cats, one for dogs": {
-    "care_days_covered": 0.6556,
-    "planned_days_unused": 0.3813
+    "care_days_covered": 0.6562,
+    "planned_days_unused": 0.3814
    },
    "Model (used)": {
-    "care_days_covered": 0.6942,
-    "planned_days_unused": 0.3449
+    "care_days_covered": 0.6943,
+    "planned_days_unused": 0.3454
    }
   },
   "gain_vs_flat_ci": [
    [
-    0.0365,
-    -0.043
+    0.0361,
+    -0.0426
    ],
    [
-    0.0456,
-    -0.0341
+    0.045,
+    -0.0337
    ]
   ]
  },
  "errors": {
   "Dogs": {
    "n": 8132.0,
-   "auc_100d": 0.746,
-   "predicted": 0.296,
+   "auc_100d": 0.744,
+   "predicted": 0.297,
    "observed": 0.297
   },
   "Cats": {
    "n": 6861.0,
-   "auc_100d": 0.735,
-   "predicted": 0.257,
+   "auc_100d": 0.733,
+   "predicted": 0.258,
    "observed": 0.26
   },
   "Under 4 months": {
    "n": 7952.0,
-   "auc_100d": 0.702,
-   "predicted": 0.188,
+   "auc_100d": 0.697,
+   "predicted": 0.189,
    "observed": 0.185
   },
   "4\u201312 months": {
    "n": 4259.0,
-   "auc_100d": 0.678,
-   "predicted": 0.373,
+   "auc_100d": 0.675,
+   "predicted": 0.375,
    "observed": 0.381
   },
   "Over 1 year": {
    "n": 2782.0,
    "auc_100d": 0.724,
-   "predicted": 0.391,
+   "predicted": 0.39,
    "observed": 0.398
   },
   "Litters / groups": {
    "n": 3428.0,
-   "auc_100d": 0.719,
-   "predicted": 0.312,
+   "auc_100d": 0.72,
+   "predicted": 0.313,
    "observed": 0.326
   },
   "No photo": {
    "n": 341.0,
-   "auc_100d": 0.638,
-   "predicted": 0.589,
+   "auc_100d": 0.631,
+   "predicted": 0.588,
    "observed": 0.625
   },
   "Health issue noted": {
    "n": 515.0,
-   "auc_100d": 0.733,
+   "auc_100d": 0.741,
    "predicted": 0.338,
    "observed": 0.359
   }
  },
- "funded_but_adopted_in_7d": 0.099,
+ "funded_but_adopted_in_7d": 0.101,
  "arms": {
   "0": {
    "letters": 16687,
@@ -308,7 +308,7 @@
   0.918,
   0.932,
   0.943,
-  0.955,
+  0.956,
   0.976,
   0.988,
   1.0
@@ -410,5 +410,5 @@
   "false_alarm_peeking": 0.242,
   "power": 0.798
  },
- "runtime_s": 15
+ "runtime_s": 36
 }
