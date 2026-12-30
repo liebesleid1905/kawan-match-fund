@@ -27,7 +27,7 @@ Kawan ("friend" in Malay) answers each one with a tested model or a real experim
 
 ## A reason to come back: teams
 
-Friends, a class or an office adopt one animal's care. Each week their gifts add bricks to its wall, the pool doubles them, and an invitation link brings in more friends. When the animal finds a home, the team picks another.
+Friends, a class or an office take on one animal's care. Each week their gifts add bricks to its wall, the pool doubles them, and an invitation link brings in more friends. When the animal finds a home, the team picks another.
 
 The wait model sets how many weeks a team signs up for. On rescuers it had never seen, those plans covered 69% of care days, against 65% for one length for every animal with the same total weeks (gain 3.6 to 4.5 points). Whether teams keep giving is untested.
 
@@ -116,7 +116,7 @@ A flat RM1.25 FPX fee eats 25% of an RM5 gift, so the checkout points small gift
 ## Limits, and what comes next
 
 - **The giving data is American, by post, from 2005.** So the widget carries its own trial: half of visitors see the match and half do not. If 0.7% give, finding a 25% rise takes about 80,000 visitors, and the site gives no verdict before then. In simulation that keeps false alarms at 5%, against 24% when checking 20 times and stopping early.
-- **The wait model does not see medical urgency.** It sets an order and a cap, and the rescuer decides. An animal's odds are never shown to donors.
+- **The wait model does not see medical urgency.** It sets an order and a cap, and the rescuer decides. Donors may see an expected wait, never an animal's chance of being adopted.
 
 ## Check it yourself
 
