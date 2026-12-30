@@ -27,118 +27,138 @@ Payments here are simulated.
 The match is paid to a vet or feed supplier against an invoice, never in cash.
 
 8
-00:00:26,083 --> 00:00:30,319
-Running a match fund takes three decisions, and each one has data behind it.
+00:00:26,083 --> 00:00:31,028
+Friends or a class can team up for one animal. The model sets how many weeks to plan for.
 
 9
-00:00:30,319 --> 00:00:33,941
-First, which animals, and how much? A rescuer fills in this form.
+00:00:31,028 --> 00:00:34,585
+Each week their gifts build the wall, and the pool doubles them.
 
 10
-00:00:33,941 --> 00:00:40,072
-A survival model, trained on fifteen thousand past listings, estimates the wait and turns it into a care goal.
+00:00:34,585 --> 00:00:37,752
+When the animal finds a home, the unused match goes back.
 
 11
-00:00:40,072 --> 00:00:44,141
-If I change the age from fourteen months to two, the expected wait drops.
+00:00:38,416 --> 00:00:42,652
+Running a match fund takes three decisions, and each one has data behind it.
 
 12
-00:00:44,141 --> 00:00:45,646
-It all runs in the browser.
+00:00:42,652 --> 00:00:46,275
+First, which animals, and how much? A rescuer fills in this form.
 
 13
-00:00:46,333 --> 00:00:48,438
-Second, what should the sponsor offer?
+00:00:46,275 --> 00:00:52,405
+A survival model, trained on fifteen thousand past listings, estimates the wait and turns it into a care goal.
 
 14
-00:00:48,438 --> 00:00:52,979
-In a real experiment with fifty thousand donors, a match raised the response rate.
+00:00:52,405 --> 00:00:56,474
+If I change the age from fourteen months to two, the expected wait drops.
 
 15
-00:00:52,979 --> 00:00:56,247
-But three to one did not do clearly better than one to one.
+00:00:56,474 --> 00:00:57,979
+It all runs in the browser.
 
 16
-00:00:56,247 --> 00:01:01,010
-So we fix the match at one to one, and the same pool covers three times as many gifts.
+00:00:58,666 --> 00:01:00,771
+Second, what should the sponsor offer?
 
 17
-00:01:01,750 --> 00:01:06,724
-Third, whom to ask? A rescue pastes its list of past supporters, and the page ranks it.
+00:01:00,771 --> 00:01:05,313
+In a real experiment with fifty thousand donors, a match raised the response rate.
 
 18
-00:01:06,724 --> 00:01:11,184
-In testing, the top fifth of the list held sixty percent of everyone who gave.
+00:01:05,313 --> 00:01:08,580
+But three to one did not do clearly better than one to one.
 
 19
-00:01:11,184 --> 00:01:15,701
-The usual scoring method found thirty seven. The list never leaves this device.
+00:01:08,580 --> 00:01:13,343
+So we fix the match at one to one, and the same pool covers three times as many gifts.
 
 20
-00:01:16,416 --> 00:01:21,631
-An adoption site like PetFinder can add all this to a listing with one script and one tag.
+00:01:14,083 --> 00:01:19,058
+Third, whom to ask? A rescue pastes its list of past supporters, and the page ranks it.
 
 21
-00:01:21,631 --> 00:01:26,208
-This sample page has its own design, and the giving box simply works inside it.
+00:01:19,058 --> 00:01:23,518
+In testing, the top fifth of the list held sixty percent of everyone who gave.
 
 22
-00:01:26,916 --> 00:01:31,086
-The box can also run a trial. Half of visitors see the match, and half do not.
+00:01:23,518 --> 00:01:28,035
+The usual scoring method found thirty seven. The list never leaves this device.
 
 23
-00:01:31,086 --> 00:01:35,791
-The site works out how many visitors that takes, and gives no verdict until it has them.
+00:01:28,750 --> 00:01:33,964
+An adoption site like PetFinder can add all this to a listing with one script and one tag.
 
 24
-00:01:36,500 --> 00:01:39,928
-Does it work? We tested on rescuers the model had never seen.
+00:01:33,964 --> 00:01:38,542
+This sample page has its own design, and the giving box simply works inside it.
 
 25
-00:01:39,928 --> 00:01:46,785
-When the pool covers one animal in five, fifty five percent of the animals we pick really waited more than a hundred days.
+00:01:39,250 --> 00:01:43,420
+The box can also run a trial. Half of visitors see the match, and half do not.
 
 26
-00:01:46,785 --> 00:01:48,809
-Picking the oldest first gets forty.
+00:01:43,420 --> 00:01:48,124
+The site works out how many visitors that takes, and gives no verdict until it has them.
 
 27
-00:01:49,500 --> 00:01:52,488
-A match pool invites fraud, so you can attack it here.
+00:01:48,833 --> 00:01:52,261
+Does it work? We tested on rescuers the model had never seen.
 
 28
-00:01:52,488 --> 00:01:55,975
-With no rules, fake listings grab about two thirds of the pool.
+00:01:52,261 --> 00:01:59,119
+When the pool covers one animal in five, fifty five percent of the animals we pick really waited more than a hundred days.
 
 29
-00:01:55,975 --> 00:01:59,572
-With our rules, they get a fifth, and even that is only reserved.
+00:01:59,119 --> 00:02:01,142
+Picking the oldest first gets forty.
 
 30
-00:01:59,572 --> 00:02:01,233
-With no invoice, it goes back.
+00:02:01,833 --> 00:02:04,822
+A match pool invites fraud, so you can attack it here.
 
 31
-00:02:01,916 --> 00:02:03,370
-There is no inference bill.
+00:02:04,822 --> 00:02:08,308
+With no rules, fake listings grab about two thirds of the pool.
 
 32
-00:02:03,370 --> 00:02:11,068
-Our planning estimate is eleven ringgit a month to run, per thousand users, against about three hundred and eighty raised, including the match.
+00:02:08,308 --> 00:02:11,906
+With our rules, they get a fifth, and even that is only reserved.
 
 33
-00:02:11,750 --> 00:02:12,792
-Two honest limits.
+00:02:11,906 --> 00:02:13,566
+With no invoice, it goes back.
 
 34
-00:02:12,792 --> 00:02:18,582
-The giving data comes from American donors, which is why that trial is built in, ready for Malaysia.
+00:02:14,250 --> 00:02:19,272
+Matched money goes straight to the vet. A clean bill is paid at once and shown to everyone.
 
 35
-00:02:18,582 --> 00:02:23,388
-And the model does not judge medical urgency. The rescuer does. Kawan means friend.
+00:02:19,272 --> 00:02:21,865
+Send the same invoice twice, and it is refused.
 
 36
-00:02:23,388 --> 00:02:24,720
+00:02:22,583 --> 00:02:24,036
+There is no inference bill.
+
+37
+00:02:24,036 --> 00:02:31,735
+Our planning estimate is eleven ringgit a month to run, per thousand users, against about three hundred and eighty raised, including the match.
+
+38
+00:02:32,416 --> 00:02:33,458
+Two honest limits.
+
+39
+00:02:33,458 --> 00:02:39,249
+The giving data comes from American donors, which is why that trial is built in, ready for Malaysia.
+
+40
+00:02:39,249 --> 00:02:44,055
+And the model does not judge medical urgency. The rescuer does. Kawan means friend.
+
+41
+00:02:44,055 --> 00:02:45,387
 Thank you for watching.
 

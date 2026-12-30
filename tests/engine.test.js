@@ -14,3 +14,18 @@ t("Malay: placeholders agree and engine messages are found",()=>{const T=require
 for(const o of [{gift:9,pool:1},{gift:99,pool:999},{gift:9,pool:99,petRoom:1},{gift:50,pool:999,newOwner:true,petMatched:90},{gift:9,pool:99,linked:true},{gift:9,pool:99,deviceCount:9}]){const w=K.matchFor(o).why;a.ok(w&&L(w)!==w,w)}
 const e=K.parseDonors("Nama;Bulan sejak derma terakhir;Bilangan derma;Tahun menderma;Derma terbesar (RM)\nAli;1;2;3;40\n;x;2;3;40","Baris");a.equal(e.rows.length,1);a.match(L.from(e.errors[0]),/^Baris 3 dilangkau/);a.equal(T.missing.size,0);
 a.equal(L.make,undefined);a.equal(L`Give to ${"$& {0}"}`,"Derma kepada $& {0}")});
+
+t("a team plan always covers the need when the assumed share stays", () => {
+  for (const room of [20, 142, 700]) for (const days of [5, 40, 100]) for (const members of [2, 8, 30]) {
+    const { weeks, share } = K.teamPlan({ room, days, members }), months = weeks * 12 / 52, active = Math.max(1, members * .75), given = share * weeks;
+    a.ok(active * (given + Math.min(given, K.RULES.payerMonthly * months)) >= room - 1e-6, `${room} ${days} ${members}: RM${share} x ${weeks}`);
+  }
+});
+t("bills: never more than reserved, never twice, odd ones wait", () => {
+  const today = new Date("2026-12-30T12:00:00"), ctx = { payees: ["Vet"], seen: [], reserved: 40, today }, b = { payee: "Vet", number: "A-1", date: "2026-12-29", type: "food", amount: 90 };
+  a.deepEqual(K.checkBill(b, ctx), { state: "paid", why: "", pay: 40 });
+  a.equal(K.checkBill({ ...b, number: "a 1" }, { ...ctx, seen: [K.billKey(b)] }).state, "stop");
+  for (const x of [{ payee: "Other" }, { amount: 5000 }, { date: "2026-01-01" }]) a.equal(K.checkBill({ ...b, ...x }, ctx).state, "hold");
+  for (const x of [{ amount: NaN }, { number: " " }, { date: "" }, { date: "2027-01-05" }, { amount: -1 }]) a.equal(K.checkBill({ ...b, ...x }, ctx).state, "stop");
+  a.equal(K.checkBill(b, { ...ctx, reserved: 0 }).state, "stop");
+});

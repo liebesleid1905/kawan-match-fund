@@ -13,10 +13,10 @@
 #
 # The models exported in the last section are the ones the demo site runs in the browser.
 #
-# **Data access.** Add this competition (*PetFinder.my - AI Fur Good*) as the input and turn Internet on, because the donation data is downloaded from GitHub. To run elsewhere, download the competition data yourself and set `KAWAN_PETS` to the path of the adoption `train.csv`. No request is ever sent to petfinder.my.
+# **Data access.** Add this competition (*PetFinder.my - AI Fur Good*) as the input and turn Internet on, because the donation data (public domain, CC0) is downloaded from this project's GitHub repository. To run elsewhere, download the competition data yourself and set `KAWAN_PETS` to the path of the adoption `train.csv`. No request is ever sent to petfinder.my.
 
 # %%
-import glob, io, json, os, time, urllib.request, warnings
+import glob, hashlib, io, json, os, time, urllib.request, warnings
 warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd, lightgbm as lgb, matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
@@ -44,10 +44,16 @@ def load_pets():
     if not hits: raise FileNotFoundError("Add the PetFinder.my - AI Fur Good competition data as an input, or set KAWAN_PETS.")
     return pd.read_csv(hits[0]).sort_values("PetID").reset_index(drop=True)
 
-KL_URL = ("https://raw.githubusercontent.com/gsbDBI/ExperimentData/97a11199ba559f01c7b3803a1493ffa08631732e/"
-          "Charitable/RawData/charitable.csv")
+# Karlan & List (2007), Harvard Dataverse, doi:10.7910/DVN/27853, CC0. The checksum shows it is the published file, unchanged.
+KL_URL = "https://raw.githubusercontent.com/liebesleid1905/kawan-match-fund/main/data/karlan_list_2007.dta"
+KL_SHA = "7d13b9c4394c567a663c9eed27e1212204b65fe284f64edc772d7f61bdb330b5"
 pets = load_pets()
-don = pd.read_csv(io.BytesIO(urllib.request.urlopen(KL_URL, timeout=120).read()))
+local = os.environ.get("KAWAN_DONORS")
+raw = open(local, "rb").read() if local else urllib.request.urlopen(KL_URL, timeout=120).read()
+assert hashlib.sha256(raw).hexdigest() == KL_SHA, "The donation file is not the published one."
+don = pd.read_stata(io.BytesIO(raw), convert_categoricals=False).astype("float64").rename(columns=dict(
+    ratio2="treat_ratio2", ratio3="treat_ratio3", gave="out_gavedum", amount="out_amountgive")).drop(columns="ratio")
+don["out_gavedum"] = don.out_gavedum.astype(int)
 print("Pets:", pets.shape, "| rescuers:", pets.RescuerID.nunique())
 print("Donors:", don.shape)
 assert len(pets) == 14993 and pets.PetID.is_unique and len(don) == 50083
@@ -197,6 +203,24 @@ ax.barh(a.index, a.waited_over_100d, color=[BLUE if "used" in k else GREY for k 
 for i, v in enumerate(a.waited_over_100d): ax.text(v+.01, i, f"{v:.0%}", va="center", color=INK)
 ax.set(title="Share of funded animals that really waited more than 100 days", xticks=[]); ax.spines["bottom"].set_visible(False); plt.tight_layout(); plt.show()
 alloc.round(3)
+
+# %% [markdown]
+# ### Does it size a team's plan?
+#
+# The site lets a group of friends keep one animal going until it is adopted, and the model sets how many weeks they sign up for. The fair test is one plan length for every animal, using exactly the same total weeks. Again, every prediction is out of fold.
+
+# %%
+def plan_scores(days, i=None):
+    i = np.arange(len(speed)) if i is None else i; d, o = days[i], obs_days[i]
+    return np.array([np.minimum(d, o).sum()/o.sum(), np.maximum(d-o, 0).sum()/d.sum()])     # care days covered, planned days not needed
+def plan_from(score): return np.ceil(score/7)*7
+model_plan = plan_from(expected_days(S_gb)); flat_plan = np.full(len(speed), model_plan.mean())
+by_type = X.cat.map(pd.Series(model_plan).groupby(X.cat.values).mean()).values
+team = pd.DataFrame({"Same length for all": plan_scores(flat_plan), "One length for cats, one for dogs": plan_scores(by_type), "Model (used)": plan_scores(model_plan)}, index=["care_days_covered", "planned_days_unused"]).T
+tci = cluster_boot(lambda i: plan_scores(model_plan, i) - plan_scores(np.full(len(speed), model_plan[i].mean()), i), resc)
+R["team_plan"] = dict(mean_weeks=round(float(model_plan.mean()/7), 1), table=json.loads(team.round(4).to_json(orient="index")), gain_vs_flat_ci=tci.round(4).tolist())
+print("Average plan: %.1f weeks. Gain in care days covered, 95%% CI [%.3f, %.3f]" % (R["team_plan"]["mean_weeks"], *tci.T[0]))
+team.round(3)
 
 # %% [markdown]
 # ### Where it goes wrong
@@ -463,6 +487,10 @@ R["runtime_s"] = round(time.time() - T0); json.dump(R, open(f"{OUT}/results.json
 print("kawan_models.json:", round(os.path.getsize(f"{OUT}/kawan_models.json")/1024), "KB | runtime", R["runtime_s"], "s")
 
 # %% [markdown]
+# ## Running and retraining it
+#
+# To retrain on fresh listings, point `KAWAN_PETS` at a table with the same columns, run this notebook, copy `kawan_models.json` and `results.json` next to it and run `python3 build_data.py`. That rewrites the one file the site reads. The same steps give another country its own wait model. A quarterly run is enough, and a sensible trigger is the calibration chart above drifting by more than five points.
+#
 # ## What this does and does not show
 #
 # - The wait model ranks better than simple rules on rescuers it has never seen, and its probabilities are well calibrated. It does not know about medical urgency.

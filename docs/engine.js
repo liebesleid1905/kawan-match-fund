@@ -50,19 +50,42 @@
 
   const RULES = { payerMonthly: 50, deviceRepeats: 3, newOwner: 100 };
   /* Returns the matched amount and the reason if it is less than the gift. */
-  function matchFor({ gift, pool, payerMatched = 0, petRoom = Infinity, linked = false, deviceCount = 0, newOwner = false, petMatched = 0 }, on = { payer: 1, goal: 1, link: 1, fresh: 1 }) {
-    let m = gift, why = "";
-    const cap = (v, reason) => { if (v < m) { m = Math.max(0, v); why = reason; } };
-    cap(pool, "The match pool is running out.");
-    if (on.payer) cap(RULES.payerMonthly - payerMatched, `Each person gets up to RM${RULES.payerMonthly} matched a month.`);
-    if (on.goal) cap(petRoom, "The match stops at this animal's care goal.");
-    if (on.fresh && newOwner) cap(RULES.newOwner - petMatched, `New rescuers can hold up to RM${RULES.newOwner} in matches until a first invoice clears.`);
-    if (on.link && linked) cap(0, "A listing's own rescuer is not matched.");
-    if (on.link && deviceCount >= RULES.deviceRepeats) cap(0, "Several matched gifts came from this device, so the match is held for review.");
-    return { match: Math.round(m * 100) / 100, why };
+  function matchFor({ gift, pool, payerMatched = 0, petRoom = Infinity, linked = false, deviceCount = 0, newOwner = false, petMatched = 0, monthly = RULES.payerMonthly }, on = { payer: 1, goal: 1, link: 1, fresh: 1 }) {
+    let m = gift, why = "", code = "";
+    const cap = (v, c, reason) => { if (v < m) { m = Math.max(0, v); why = reason; code = c; } };
+    cap(pool, "pool", "The match pool is running out.");
+    if (on.payer) cap(monthly - payerMatched, "person", `Each person gets up to RM${RULES.payerMonthly} matched a month.`);
+    if (on.goal) cap(petRoom, "goal", "The match stops at this animal's care goal.");
+    if (on.fresh && newOwner) cap(RULES.newOwner - petMatched, "new", `New rescuers can hold up to RM${RULES.newOwner} in matches until a first invoice clears.`);
+    if (on.link && linked) cap(0, "own", "A listing's own rescuer is not matched.");
+    if (on.link && deviceCount >= RULES.deviceRepeats) cap(0, "device", "Several matched gifts came from this device, so the match is held for review.");
+    return { match: Math.round(m * 100) / 100, why, code };
   }
 
-  const FEES = { qr: { name: "DuitNow QR", fee: a => a * .012 }, fpx: { name: "FPX bank transfer", fee: () => 1.25 } };
+  /* A team keeps one animal going. The wait model sets the number of weeks, so the weekly share ends when the need is expected to end.
+     `drop` is a planning assumption: the share of members who stop giving. */
+  function teamPlan({ room, days, members, pool = Infinity, drop = .25 }) {
+    const weeks = Math.max(1, Math.ceil(days / 7)), active = Math.max(1, members * (1 - drop)), months = weeks * 12 / 52;
+    const need = room / (active * months), match = Math.min(need / 2, RULES.payerMonthly, pool / (active * months));     // per person per month
+    return { weeks, share: Math.max(1, Math.ceil((need - match) * 12 / 52 * 2) / 2) };                                     // RM a week, rounded up to 50 sen
+  }
+
+  /* Checks a bill before any matched money moves. "stop" is final, "hold" waits for a person, "paid" goes straight to the vet or supplier. */
+  const BILL_LIMIT = { food: 300, vaccine: 150, neuter: 400, treat: 500 };      // RM; above this a person looks first
+  const billKey = b => (b.payee + "|" + b.number).toLowerCase().replace(/[^a-z0-9|]/g, "");
+  function checkBill(b, { payees, seen = [], reserved = 0, today = new Date() }) {
+    const day = Math.floor((today - new Date(b.date + "T00:00:00")) / 864e5), out = (state, why, pay = 0) => ({ state, why, pay });
+    if (!(b.amount > 0) || !String(b.number).trim() || Number.isNaN(day)) return out("stop", "Fill in the amount, the invoice number and the date.");
+    if (seen.includes(billKey(b))) return out("stop", "This invoice number from this payee was already used.");
+    if (day < 0) return out("stop", "The invoice date is in the future.");
+    if (!(reserved > 0)) return out("stop", "No matched money is reserved for this animal yet.");
+    if (!payees.includes(b.payee)) return out("hold", "This payee is not verified yet, so a person checks it first.");
+    if (day > 90) return out("hold", "The invoice is more than 90 days old, so a person checks it first.");
+    if (b.amount > BILL_LIMIT[b.type]) return out("hold", "The amount is above the usual range for this kind of care, so a person checks it first.");
+    return out("paid", "", Math.round(Math.min(b.amount, reserved) * 100) / 100);
+  }
+
+  const FEES = { qr: { name: "DuitNow QR or e-wallet", fee: a => a * .012 }, card: { name: "Credit or debit card", fee: a => a * .017 + .5 }, fpx: { name: "FPX online banking", fee: () => 1.25 } };
 
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   /* The notebook's synthetic attack, run through matchFor(). */
@@ -135,6 +158,6 @@
     return { state: t.p < .05 ? (t.diff > 0 ? "works" : "hurts") : "unclear", ...t };
   }
   function armOf(id) { let h = 2166136261; for (const c of id + "|match-trial-1") { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296 < .5 ? "match" : "plain"; }
-  const api = { predict, petVector, survival, expectedDays, careGoal, COST, donorScores, matchFor, RULES, FEES, attack, parity, parseDonors, fromListing, visitorsNeeded, readTrial, verdict, armOf, R: DATA.results, typical: M.typical };
+  const api = { predict, petVector, survival, expectedDays, careGoal, COST, donorScores, matchFor, teamPlan, checkBill, billKey, BILL_LIMIT, RULES, FEES, attack, parity, parseDonors, fromListing, visitorsNeeded, readTrial, verdict, armOf, R: DATA.results, typical: M.typical };
   if (typeof module !== "undefined") module.exports = api; else root.Kawan = api;
 })(typeof window !== "undefined" ? window : globalThis);

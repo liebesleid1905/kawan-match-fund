@@ -13,7 +13,7 @@
 <header>
   <a class="logo" href="#give"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C8 27 3 20 6 12c2-6 10-7 14 0 4-7 12-6 14 0 3 8-2 15-14 23z" fill="var(--red)"/><path d="M11 12l1-8 6 5M29 12l-1-8-6 5" fill="var(--red)"/><circle cx="15" cy="17" r="2" fill="#fff"/><circle cx="25" cy="17" r="2" fill="#fff"/><path d="M18 22h4l-2 2z" fill="#fff"/></svg>Kawan</a>
   <nav class="scroll" aria-label="Main">
-    <a href="#give">Give</a><a href="#campaign">Start a campaign</a><a href="#sponsor">Sponsor a pool</a><a href="#donors">Whom to ask</a><a href="#embed">Add to your site</a><a href="#proof">Does it work?</a>
+    <a href="#give">Give</a><a href="#team">Team up</a><a href="#campaign">Start a campaign</a><a href="#sponsor">Sponsor a pool</a><a href="#donors">Whom to ask</a><a href="#embed">Add to your site</a><a href="#proof">Does it work?</a>
   </nav>
   <button type="button" id="lang" lang="ms">Bahasa Melayu</button>
 </header>
@@ -34,7 +34,32 @@
       <button data-f="all" aria-pressed="true">All animals</button><button data-f="dog" aria-pressed="false">Dogs</button><button data-f="cat" aria-pressed="false">Cats</button>
     </div>
     <div class="cards" id="cards"></div>
+    <h2>Where matched money went</h2>
+    <p>Every bill the pool has paid, newest first.</p>
+    <div class="scroll"><table id="ledger"></table></div>
     <p class="note">Demo: the animals, rescuers and sponsor are made up, and payments are simulated. No money moves. <button class="link" id="reset">Reset the demo</button></p>
+  </div>
+</section>
+
+<section id="v-team" hidden>
+  <div class="band">
+    <h1>Team up for one animal</h1>
+    <p class="lead">Friends, a class or an office keep one animal fed until it finds a home. Weekly gifts build its wall, and the pool doubles them.</p>
+    <div class="split">
+      <form id="tmForm" autocomplete="off">
+        <fieldset><legend>Your team</legend>
+          <label>Team name<input id="t-name" maxlength="24" value="Class 5 Mawar"></label>
+          <label>Animal<select id="t-pet"></select></label>
+          <label class="wide">Friends in the team: <output id="t-no"></output><input id="t-n" type="range" min="2" max="30" value="8"></label>
+        </fieldset>
+        <div id="t-plan" aria-live="polite"></div>
+        <div class="row"><button type="button" class="go" id="t-give"></button><button type="button" id="t-home"></button></div>
+        <p id="t-say" role="status"></p>
+        <button type="button" id="t-share">Copy an invitation</button> <span id="t-done" role="status"></span>
+        <p class="note">Demo: your friends' gifts are simulated, and about one friend in five misses a week.</p>
+      </form>
+      <aside id="t-wall"></aside>
+    </div>
   </div>
 </section>
 
@@ -74,6 +99,24 @@
         </fieldset>
       </form>
       <aside id="petOut" aria-live="polite"></aside>
+    </div>
+  </div>
+  <div class="band tint">
+    <h2>Get a bill paid</h2>
+    <p class="lead">Matched money goes straight to the vet or supplier. Clean bills are paid at once, and only unusual ones wait for a person.</p>
+    <div class="split">
+      <form id="blForm" autocomplete="off">
+        <fieldset><legend>The bill</legend>
+          <label>Animal<select id="b-pet"></select></label>
+          <label>For<select id="b-type"><option value="food">Food</option><option value="vaccine">Vaccination</option><option value="neuter">Neutering</option><option value="treat">Vet treatment</option></select></label>
+          <label>Paid to<select id="b-payee"><option translate="no">Klinik Haiwan Tanjung</option><option translate="no">Kedai Haiwan Bintang</option><option value="new">Someone not on the list</option></select></label>
+          <label>Amount, RM<input id="b-amount" type="number" min="0" step="0.01" value="30" inputmode="decimal"></label>
+          <label>Invoice number<input id="b-number" maxlength="20" value="INV-2041"></label>
+          <label>Invoice date<input id="b-date" type="date"></label>
+        </fieldset>
+        <button type="submit" class="go">Send the bill</button>
+      </form>
+      <aside><div id="b-out" aria-live="polite"></div></aside>
     </div>
   </div>
 </section>
@@ -127,6 +170,14 @@
           <label>Vaccinated<select id="e-vaccinated"><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
           <label>Neutered<select id="e-neutered"><option value="no">No</option><option value="yes">Yes</option><option value="unsure">Not sure</option></select></label>
           <label class="wide">Sponsor<input id="e-sponsor" maxlength="60" value="Klinik Haiwan Seri Murni"></label>
+        </fieldset>
+        <fieldset><legend>Your country</legend>
+          <label>Currency<select id="e-currency" translate="no"><option>MYR</option><option>SGD</option><option>IDR</option><option>INR</option><option>PHP</option><option>THB</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>
+          <label>Care per day<input id="e-day" type="number" min="0" step="any" value="4" inputmode="decimal"></label>
+          <label>Vaccination<input id="e-vaccine" type="number" min="0" step="any" value="70" inputmode="decimal"></label>
+          <label>Neutering<input id="e-neuter" type="number" min="0" step="any" value="290" inputmode="decimal"></label>
+          <label class="wide">Gift buttons<input id="e-amounts" maxlength="40" value="5, 10, 25, 50"></label>
+          <p class="wide note" style="margin:0">Changing the currency fills in example costs. Replace them with your own. The wait model learned from Malaysian listings, so retrain it on local ones when you can.</p>
         </fieldset>
         <span class="lbl">Code to paste</span>
         <pre id="e-code" tabindex="0"></pre>
@@ -184,6 +235,11 @@
     </div>
   </div>
   <div class="band">
+    <h2>Where the data comes from</h2>
+    <ul class="limits">
+      <li>Pet listings: PetFinder.my Adoption Prediction, credited to PetFinder.my. No listing or photo is shown or offered here, only the trained model.</li>
+      <li>Matching experiment: Karlan and List (2007), Harvard Dataverse, doi:10.7910/DVN/27853, public domain (CC0).</li>
+    </ul>
     <h2>What it costs to run</h2>
     <div class="scroll"><table id="econ"></table></div>
     <p class="note">Planning ranges per 1,000 monthly users, not forecasts. All models run on the visitor's device, so there is no inference bill.</p>
@@ -199,7 +255,7 @@
   </div>
 </section>
 </main>
-<footer class="band"><p>Kawan is a hackathon prototype for the PetFinder.my AI Fur Good challenge. It is not run by PetFinder.my and never contacts its website.</p></footer>
+<footer class="band"><p>Kawan is a contest entry for the PetFinder.my AI Fur Good challenge, not an official PetFinder.my service. It never contacts the PetFinder.my website.</p></footer>
 
 <dialog id="gift" aria-labelledby="g-title"><form method="dialog" id="giftForm"></form></dialog>
 <script src="data.js"></script><script src="engine.js"></script><script src="i18n.js"></script><script src="animals.js"></script><script src="widget.js"></script><script src="app.js"></script>

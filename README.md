@@ -6,6 +6,7 @@ Prototype for the Kaggle [PetFinder.my - AI Fur Good](https://www.kaggle.com/com
 |---|---|
 | `docs/` | The site: plain HTML, CSS and JavaScript, no build step. It runs in English and Malay: every sentence is in `i18n.js`, the button in the header switches, and `?lang=ms` opens it in Malay. The Malay wording still needs a native speaker's review. `widget.js` is the one-tag embed and `listing.html` shows it on a sample page. Open `docs/index.html` or serve it with GitHub Pages. |
 | `notebook/` | `kawan-match-fund.ipynb` (executed), its script source, `results.json` (every number quoted) and `kawan_models.json` |
+| `data/` | The matching-gift experiment, unchanged, with its credit and licence |
 | `tests/` | Engine tests and browser tests |
 | `writeup/` | The Kaggle writeup and submission steps |
 | `media/` | Cover, screenshots, demo video and captions |
@@ -16,13 +17,15 @@ Rebuild the site's data after rerunning the notebook:
 python3 build_data.py
 ```
 
+To retrain on fresh listings, set `KAWAN_PETS` to a table with the same columns and run the notebook first.
+
 Run the tests:
 
 ```bash
 node --test tests/engine.test.js && node tests/site.e2e.js
 ```
 
-**Data.** PetFinder.my Adoption Prediction listings (not included; the notebook reads them from the Kaggle competition input) and the Karlan & List (2007) matching-gift experiment. The site holds only model trees, summary results and made-up test cases. It never contacts PetFinder.my.
+**Data.** PetFinder.my Adoption Prediction listings (not included; the notebook reads them from the Kaggle competition input) and the Karlan & List (2007) matching-gift experiment (`data/`, public domain, CC0). The site holds only model trees, summary results and made-up test cases. It never contacts PetFinder.my.
 
 **Simulated:** payments, sponsors, invoices, animals and rescuers. The demo video's narration is a synthetic voice (Kokoro, Apache 2.0).
 
